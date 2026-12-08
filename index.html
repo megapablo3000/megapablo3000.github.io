@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+html_code = '''<!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
@@ -87,8 +87,8 @@
   <!-- Contenedor principal tipo móvil -->
   <div id="app" class="app-shell w-full max-w-md relative pb-28 shadow-2xl overflow-x-hidden">
 
-    <!-- ==================== PANTALLA 1: COLECCIÓN (INICIO) ==================== -->
-    <section id="view-collection" class="px-5 pt-6 space-y-5">
+    <!-- ==================== PANTALLA 1: COLECCIÓN / WISHLIST ==================== -->
+    <section id="view-collection" class="px-5 pt-6 space-y-4">
       <header class="flex items-start justify-between gap-2">
         <div class="pt-1">
           <div class="flex items-center gap-2 mb-1">
@@ -97,7 +97,7 @@
               Conectando...
             </span>
           </div>
-          <h1 class="font-serif text-3xl font-semibold tracking-tight text-espresso leading-tight">
+          <h1 id="main-screen-title" class="font-serif text-3xl font-semibold tracking-tight text-espresso leading-tight">
             Mi colección
           </h1>
           <p id="collection-summary" class="text-sm font-medium text-espresso/90 mt-1">
@@ -109,7 +109,7 @@
         </div>
 
         <!-- Ilustración SVG editorial: gatito durmiendo sobre libros -->
-        <div class="w-28 h-24 shrink-0 select-none" aria-hidden="true">
+        <div class="w-24 h-20 shrink-0 select-none" aria-hidden="true">
           <svg viewBox="0 0 140 115" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
             <path d="M106 72C112 52 124 38 134 32C127 46 118 60 108 74" fill="#8C9476" opacity="0.85"/>
             <ellipse cx="122" cy="40" rx="5" ry="11" transform="rotate(35 122 40)" fill="#7A8463"/>
@@ -136,7 +136,17 @@
         </div>
       </header>
 
-      <!-- Buscador por nombre, plataforma o código de barras -->
+      <!-- Selector de Modo: Colección vs Lista de deseos -->
+      <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-sand border border-warmBorder/80">
+        <button id="mode-btn-collection" onclick="setListMode('collection')" class="py-2 px-3 rounded-xl text-xs font-semibold bg-card text-espresso shadow-sm transition flex items-center justify-center gap-1.5">
+          <span>📚</span> Tenemos (<span id="count-owned-tab">0</span>)
+        </button>
+        <button id="mode-btn-wishlist" onclick="setListMode('wishlist')" class="py-2 px-3 rounded-xl text-xs font-medium text-taupe hover:text-espresso transition flex items-center justify-center gap-1.5">
+          <span>🎁</span> Wishlist (<span id="count-wish-tab">0</span>)
+        </button>
+      </div>
+
+      <!-- Buscador por nombre, plataforma, género o código -->
       <div class="relative">
         <svg class="w-4 h-4 text-taupe absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="m20 20-3.5-3.5"/>
@@ -144,7 +154,7 @@
         <input
           id="search-input"
           type="search"
-          placeholder="Buscar por nombre, plataforma o código..."
+          placeholder="Buscar por nombre, consola, género o código..."
           class="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-sand/85 border border-warmBorder/80 text-sm text-espresso placeholder:text-taupe focus:outline-none focus:ring-2 focus:ring-terracotta/40 focus:bg-card transition"
         />
       </div>
@@ -168,29 +178,41 @@
         </button>
       </div>
 
-      <!-- Filtros secundarios: Plataforma y Propietario -->
-      <div class="grid grid-cols-2 gap-2.5">
+      <!-- Filtros secundarios y Ordenación personalizada -->
+      <div class="grid grid-cols-3 gap-2">
         <div class="relative">
-          <select id="filter-platform" class="w-full appearance-none bg-sand/85 border border-warmBorder/80 rounded-xl px-3 py-2 pr-7 text-xs font-medium text-espresso focus:outline-none focus:ring-2 focus:ring-terracotta/40">
-            <option value="ALL">Todas las plataformas</option>
+          <select id="filter-platform" class="w-full appearance-none bg-sand/85 border border-warmBorder/80 rounded-xl px-2.5 py-2 pr-6 text-[11px] font-medium text-espresso focus:outline-none focus:ring-2 focus:ring-terracotta/40">
+            <option value="ALL">Plataforma / Gén.</option>
           </select>
-          <svg class="w-3.5 h-3.5 text-taupe absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/></svg>
+          <svg class="w-3 h-3 text-taupe absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/></svg>
         </div>
 
         <div class="relative">
-          <select id="filter-owner" class="w-full appearance-none bg-sand/85 border border-warmBorder/80 rounded-xl px-3 py-2 pr-7 text-xs font-medium text-espresso focus:outline-none focus:ring-2 focus:ring-terracotta/40">
-            <option value="ALL">Todos los propietarios</option>
+          <select id="filter-owner" class="w-full appearance-none bg-sand/85 border border-warmBorder/80 rounded-xl px-2.5 py-2 pr-6 text-[11px] font-medium text-espresso focus:outline-none focus:ring-2 focus:ring-terracotta/40">
+            <option value="ALL">Propietario</option>
             <option value="mine">Solo mío</option>
             <option value="partner">De mi pareja</option>
             <option value="both">De los dos</option>
           </select>
-          <svg class="w-3.5 h-3.5 text-taupe absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/></svg>
+          <svg class="w-3 h-3 text-taupe absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/></svg>
+        </div>
+
+        <div class="relative">
+          <select id="sort-select" class="w-full appearance-none bg-sand/85 border border-warmBorder/80 rounded-xl px-2.5 py-2 pr-6 text-[11px] font-semibold text-terracotta focus:outline-none focus:ring-2 focus:ring-terracotta/40">
+            <option value="newest">🕒 Más recientes</option>
+            <option value="oldest">🕰️ Más antiguos</option>
+            <option value="az">🔤 A → Z</option>
+            <option value="za">🔠 Z → A</option>
+            <option value="platform">🎮 Plataforma</option>
+            <option value="priority">⭐ Prioridad</option>
+          </select>
+          <svg class="w-3 h-3 text-terracotta absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/></svg>
         </div>
       </div>
 
       <!-- Encabezado de lista -->
       <div class="flex items-center justify-between pt-1">
-        <h2 class="font-serif text-lg font-semibold text-espresso">Lo más reciente</h2>
+        <h2 id="list-section-heading" class="font-serif text-lg font-semibold text-espresso">Lo más reciente</h2>
         <span id="filtered-count" class="text-xs text-taupe font-medium"></span>
       </div>
 
@@ -199,19 +221,19 @@
 
       <!-- Estado vacío -->
       <div id="empty-state" class="hidden bg-card border border-warmBorder rounded-3xl p-6 text-center space-y-3 shadow-warm">
-        <div class="w-12 h-12 rounded-2xl bg-sand mx-auto flex items-center justify-center text-terracotta text-xl">
+        <div id="empty-icon" class="w-12 h-12 rounded-2xl bg-sand mx-auto flex items-center justify-center text-terracotta text-xl">
           ✨
         </div>
-        <h3 class="font-serif text-lg font-semibold text-espresso">Vuestra estantería está vacía</h3>
-        <p class="text-xs text-taupe leading-relaxed max-w-xs mx-auto">
+        <h3 id="empty-title" class="font-serif text-lg font-semibold text-espresso">Vuestra estantería está vacía</h3>
+        <p id="empty-desc" class="text-xs text-taupe leading-relaxed max-w-xs mx-auto">
           Empezad añadiendo vuestro primer videojuego, consola o libro con el botón <strong>+</strong> o cargad unos ejemplos para probar.
         </p>
         <div class="pt-2 flex flex-col sm:flex-row gap-2 justify-center">
           <button onclick="openNewItemForm()" class="px-4 py-2.5 rounded-xl bg-terracotta text-white text-xs font-semibold shadow-sm hover:bg-terracottaDark transition">
-            + Añadir primer objeto
+            + Añadir objeto
           </button>
-          <button onclick="seedSampleData()" class="px-4 py-2.5 rounded-xl bg-sand text-espresso text-xs font-semibold border border-warmBorder hover:bg-warmBorder/50 transition">
-            Cargar 4 ejemplos
+          <button id="seed-btn" onclick="seedSampleData()" class="px-4 py-2.5 rounded-xl bg-sand text-espresso text-xs font-semibold border border-warmBorder hover:bg-warmBorder/50 transition">
+            Cargar ejemplos
           </button>
         </div>
       </div>
@@ -227,7 +249,7 @@
           <h1 id="form-heading" class="font-serif text-3xl font-semibold text-espresso leading-tight">
             Añadir un objeto
           </h1>
-          <p class="text-sm text-espresso/85 mt-1">Amplía vuestra colección</p>
+          <p class="text-sm text-espresso/85 mt-1">Amplía vuestra colección o wishlist</p>
           <p class="text-xs text-taupe">Videojuegos, consolas, libros y mucho más.</p>
         </div>
 
@@ -245,36 +267,40 @@
         </div>
       </header>
 
-      <!-- Tarjeta Escáner de Código de Barras -->
-      <div class="bg-card border border-warmBorder rounded-3xl p-4 shadow-warm flex items-center justify-between gap-3">
-        <div class="space-y-2 flex-1">
-          <h2 class="font-serif text-base font-semibold text-espresso leading-snug">
-            Escanear código de barras
-          </h2>
-          <p class="text-xs text-taupe leading-relaxed">
-            Escanea la caja del juego o libro para rellenar sus datos automáticamente.
-          </p>
-          <button type="button" onclick="openScannerModal()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-terracotta text-white text-xs font-semibold shadow-sm hover:bg-terracottaDark active:scale-[0.98] transition">
+      <!-- Tarjeta Escáner y Búsqueda Automática -->
+      <div class="bg-card border border-warmBorder rounded-3xl p-4 shadow-warm space-y-3">
+        <div class="flex items-center justify-between gap-3">
+          <div class="space-y-1.5 flex-1">
+            <h2 class="font-serif text-base font-semibold text-espresso leading-snug">
+              Escáner y búsqueda de carátula
+            </h2>
+            <p class="text-xs text-taupe leading-relaxed">
+              Escanea el código de barras o busca un juego por nombre para traer su portada y plataforma.
+            </p>
+          </div>
+          <div class="w-16 h-16 rounded-2xl bg-sand border border-warmBorder/80 flex items-center justify-center shrink-0 relative overflow-hidden">
+            <div class="w-9 h-12 rounded-md bg-terracotta/90 shadow-inner flex items-center justify-center">
+              <div class="bg-cream px-1 py-1.5 rounded-sm flex gap-[1.5px]">
+                <span class="w-[1.5px] h-4 bg-espresso"></span>
+                <span class="w-[1px] h-4 bg-espresso"></span>
+                <span class="w-[2.5px] h-4 bg-espresso"></span>
+                <span class="w-[1px] h-4 bg-espresso"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="openScannerModal()" class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-terracotta text-white text-xs font-semibold shadow-sm hover:bg-terracottaDark active:scale-[0.98] transition">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" d="M3 7V5a2 2 0 0 1 2-2h2m10 0h2a2 2 0 0 1 2 2v2m0 10v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8m4-8v8m4-8v8m3-8v8"/>
             </svg>
             Escanear código
           </button>
-        </div>
-        <div class="w-24 h-24 rounded-2xl bg-sand border border-warmBorder/80 flex items-center justify-center shrink-0 relative overflow-hidden">
-          <div class="w-12 h-16 rounded-md bg-terracotta/90 shadow-inner flex items-center justify-center">
-            <div class="bg-cream px-1.5 py-2 rounded-sm flex gap-[2px]">
-              <span class="w-[2px] h-5 bg-espresso"></span>
-              <span class="w-[1px] h-5 bg-espresso"></span>
-              <span class="w-[3px] h-5 bg-espresso"></span>
-              <span class="w-[1px] h-5 bg-espresso"></span>
-              <span class="w-[2px] h-5 bg-espresso"></span>
-            </div>
-          </div>
-          <span class="absolute top-2.5 left-2.5 w-3 h-3 border-t-2 border-l-2 border-terracotta"></span>
-          <span class="absolute top-2.5 right-2.5 w-3 h-3 border-t-2 border-r-2 border-terracotta"></span>
-          <span class="absolute bottom-2.5 left-2.5 w-3 h-3 border-b-2 border-l-2 border-terracotta"></span>
-          <span class="absolute bottom-2.5 right-2.5 w-3 h-3 border-b-2 border-r-2 border-terracotta"></span>
+
+          <button type="button" onclick="openGameSearchModal()" class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-sand border border-warmBorder text-espresso text-xs font-semibold hover:bg-cream active:scale-[0.98] transition">
+            <span>🎮</span> Buscar carátula
+          </button>
         </div>
       </div>
 
@@ -282,14 +308,14 @@
       <div class="space-y-2.5">
         <div class="flex items-center justify-between">
           <div>
-            <h2 class="font-serif text-base font-semibold text-espresso">Añadir fotos</h2>
-            <p class="text-xs text-taupe">Hasta 3 fotos desde cámara o galería.</p>
+            <h2 class="font-serif text-base font-semibold text-espresso">Fotos y portada</h2>
+            <p class="text-xs text-taupe">Hasta 3 imágenes (portada descargada, cámara o galería).</p>
           </div>
           <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sand border border-warmBorder text-xs font-semibold text-espresso hover:bg-card transition">
             <svg class="w-3.5 h-3.5 text-terracotta" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/>
             </svg>
-            Seleccionar fotos
+            Subir fotos
             <input id="photo-input" type="file" accept="image/*" multiple class="hidden" onchange="handlePhotoUpload(event)" />
           </label>
         </div>
@@ -304,11 +330,65 @@
         <div class="bg-card border border-warmBorder rounded-3xl p-4 space-y-4 shadow-warm">
           <h2 class="font-serif text-base font-semibold text-espresso">Información del objeto</h2>
 
+          <!-- Destino: Colección o Wishlist -->
+          <div>
+            <label class="block text-xs font-semibold text-espresso mb-1.5">
+              ¿Dónde guardarlo?
+            </label>
+            <div class="grid grid-cols-2 gap-2">
+              <label class="cursor-pointer">
+                <input type="radio" name="item-list-type" value="collection" checked onchange="toggleWishlistFields()" class="peer hidden" />
+                <div class="py-2.5 px-3 rounded-xl border border-warmBorder bg-cream text-center text-xs font-medium text-taupe peer-checked:bg-terracotta peer-checked:text-white peer-checked:border-terracotta peer-checked:font-semibold transition">
+                  📚 En mi colección
+                </div>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="item-list-type" value="wishlist" onchange="toggleWishlistFields()" class="peer hidden" />
+                <div class="py-2.5 px-3 rounded-xl border border-warmBorder bg-cream text-center text-xs font-medium text-taupe peer-checked:bg-terracotta peer-checked:text-white peer-checked:border-terracotta peer-checked:font-semibold transition">
+                  🎁 Lista de deseos
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <!-- Campos extra si es Wishlist -->
+          <div id="wishlist-extra-fields" class="hidden grid grid-cols-2 gap-3 p-3 rounded-2xl bg-sand/60 border border-warmBorder/80">
+            <div>
+              <label for="item-priority" class="block text-xs font-semibold text-espresso mb-1">
+                Prioridad
+              </label>
+              <select
+                id="item-priority"
+                class="w-full px-3 py-2 rounded-xl bg-cream border border-warmBorder text-xs text-espresso focus:outline-none focus:ring-2 focus:ring-terracotta/40"
+              >
+                <option value="Alta">🔥 Alta</option>
+                <option value="Media" selected>⭐ Media</option>
+                <option value="Baja">🌱 Baja</option>
+              </select>
+            </div>
+            <div>
+              <label for="item-price" class="block text-xs font-semibold text-espresso mb-1">
+                Precio aprox. (€)
+              </label>
+              <input
+                id="item-price"
+                type="text"
+                placeholder="Ej. 49,99 €"
+                class="w-full px-3 py-2 rounded-xl bg-cream border border-warmBorder text-xs text-espresso placeholder:text-taupe/70 focus:outline-none focus:ring-2 focus:ring-terracotta/40"
+              />
+            </div>
+          </div>
+
           <!-- Título (obligatorio) -->
           <div>
-            <label for="item-title" class="block text-xs font-semibold text-espresso mb-1">
-              Título <span class="text-terracotta">*</span>
-            </label>
+            <div class="flex items-center justify-between mb-1">
+              <label for="item-title" class="text-xs font-semibold text-espresso">
+                Título <span class="text-terracotta">*</span>
+              </label>
+              <button type="button" onclick="searchCoverFromTitleInput()" class="text-[11px] font-semibold text-terracotta hover:underline">
+                Buscar portada de este título →
+              </button>
+            </div>
             <input
               id="item-title"
               type="text"
@@ -335,7 +415,7 @@
             </select>
           </div>
 
-          <!-- Plataforma / Autor + Propietario -->
+          <!-- Plataforma / Autor + Género / Categoría -->
           <div class="grid grid-cols-2 gap-3">
             <div>
               <label id="platform-label" for="item-platform" class="block text-xs font-semibold text-espresso mb-1">
@@ -360,8 +440,36 @@
             </div>
 
             <div>
+              <label id="genre-label" for="item-genre" class="block text-xs font-semibold text-espresso mb-1">
+                Género / Subtipo
+              </label>
+              <input
+                id="item-genre"
+                type="text"
+                list="genre-suggestions"
+                placeholder="RPG, Fantasía..."
+                class="w-full px-3 py-2.5 rounded-xl bg-cream border border-warmBorder text-sm text-espresso placeholder:text-taupe/70 focus:outline-none focus:ring-2 focus:ring-terracotta/40"
+              />
+              <datalist id="genre-suggestions">
+                <option value="Acción / Aventura"></option>
+                <option value="RPG"></option>
+                <option value="Plataformas"></option>
+                <option value="Novela"></option>
+                <option value="Fantasía"></option>
+                <option value="Ciencia Ficción"></option>
+                <option value="Ensayo / Historia"></option>
+                <option value="Cómic / Manga"></option>
+                <option value="Juego de mesa"></option>
+                <option value="Figura / LEGO"></option>
+              </datalist>
+            </div>
+          </div>
+
+          <!-- Propietario + Estado -->
+          <div class="grid grid-cols-2 gap-3">
+            <div>
               <label for="item-owner" class="block text-xs font-semibold text-espresso mb-1">
-                Propietario
+                Propietario / Para quién
               </label>
               <select
                 id="item-owner"
@@ -372,10 +480,7 @@
                 <option value="partner">De tu pareja</option>
               </select>
             </div>
-          </div>
 
-          <!-- Estado + Código de barras -->
-          <div class="grid grid-cols-2 gap-3">
             <div>
               <label for="item-condition" class="block text-xs font-semibold text-espresso mb-1">
                 Estado
@@ -389,23 +494,24 @@
                 <option value="Usado">🕰️ Usado</option>
               </select>
             </div>
+          </div>
 
-            <div>
-              <label for="item-barcode" class="block text-xs font-semibold text-espresso mb-1">
-                Código de barras
-              </label>
-              <div class="relative">
-                <input
-                  id="item-barcode"
-                  type="text"
-                  inputmode="numeric"
-                  placeholder="EAN / ISBN"
-                  class="w-full px-3 py-2.5 pr-8 rounded-xl bg-cream border border-warmBorder text-sm text-espresso placeholder:text-taupe/70 focus:outline-none focus:ring-2 focus:ring-terracotta/40"
-                />
-                <button type="button" onclick="lookupManualBarcode()" title="Buscar datos de este código" class="absolute right-2 top-1/2 -translate-y-1/2 text-terracotta hover:text-terracottaDark p-1">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="m20 20-3.5-3.5"/></svg>
-                </button>
-              </div>
+          <!-- Código de barras -->
+          <div>
+            <label for="item-barcode" class="block text-xs font-semibold text-espresso mb-1">
+              Código de barras (EAN / ISBN)
+            </label>
+            <div class="relative">
+              <input
+                id="item-barcode"
+                type="text"
+                inputmode="numeric"
+                placeholder="Escanea o escribe el código"
+                class="w-full px-3.5 py-2.5 pr-10 rounded-xl bg-cream border border-warmBorder text-sm text-espresso placeholder:text-taupe/70 focus:outline-none focus:ring-2 focus:ring-terracotta/40"
+              />
+              <button type="button" onclick="lookupManualBarcode()" title="Buscar datos de este código" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-terracotta hover:text-terracottaDark p-1">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="m20 20-3.5-3.5"/></svg>
+              </button>
             </div>
           </div>
 
@@ -422,7 +528,7 @@
               rows="3"
               maxlength="500"
               oninput="document.getElementById('notes-counter').textContent = this.value.length + '/500'"
-              placeholder="Edición especial, comprado en oferta, dedicatoria..."
+              placeholder="Edición especial, enlace de tienda, dedicatoria..."
               class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-warmBorder text-sm text-espresso placeholder:text-taupe/70 focus:outline-none focus:ring-2 focus:ring-terracotta/40 resize-none"
             ></textarea>
           </div>
@@ -445,7 +551,7 @@
       <div class="flex items-center justify-between">
         <button onclick="switchTab('collection')" class="inline-flex items-center gap-1.5 text-sm font-semibold text-terracotta hover:text-terracottaDark transition">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
-          Mi colección
+          Volver
         </button>
 
         <div class="flex items-center gap-2">
@@ -461,7 +567,64 @@
       <div id="detail-content" class="space-y-5 pb-6"></div>
     </section>
 
-    <!-- ==================== PANTALLA 4: AJUSTES Y PAREJA ==================== -->
+    <!-- ==================== PANTALLA 4: ESTADÍSTICAS Y DESGLOSE ==================== -->
+    <section id="view-stats" class="hidden px-5 pt-6 space-y-5">
+      <header class="flex items-start justify-between gap-2">
+        <div>
+          <h1 class="font-serif text-3xl font-semibold text-espresso leading-tight">Estadísticas</h1>
+          <p class="text-sm text-espresso/85 mt-1">Resumen detallado de vuestra estantería.</p>
+        </div>
+        <div class="w-12 h-12 rounded-2xl bg-sand border border-warmBorder flex items-center justify-center text-2xl">
+          📊
+        </div>
+      </header>
+
+      <!-- Tarjetas resumen global -->
+      <div id="stats-overview-grid" class="grid grid-cols-2 gap-3"></div>
+
+      <!-- Desglose Videojuegos por consola -->
+      <div class="bg-card border border-warmBorder rounded-3xl p-4 space-y-3 shadow-warm">
+        <div class="flex items-center justify-between">
+          <h2 class="font-serif text-lg font-semibold text-espresso flex items-center gap-2">
+            🎮 Videojuegos por consola
+          </h2>
+          <span id="stats-games-total" class="px-2.5 py-0.5 rounded-full bg-terracotta/15 text-terracotta text-xs font-bold">0</span>
+        </div>
+        <div id="stats-games-by-console" class="space-y-2.5"></div>
+      </div>
+
+      <!-- Desglose Libros por género -->
+      <div class="bg-card border border-warmBorder rounded-3xl p-4 space-y-3 shadow-warm">
+        <div class="flex items-center justify-between">
+          <h2 class="font-serif text-lg font-semibold text-espresso flex items-center gap-2">
+            📖 Libros por género
+          </h2>
+          <span id="stats-books-total" class="px-2.5 py-0.5 rounded-full bg-terracotta/15 text-terracotta text-xs font-bold">0</span>
+        </div>
+        <div id="stats-books-by-genre" class="space-y-2.5"></div>
+      </div>
+
+      <!-- Desglose Consolas y Otros objetos -->
+      <div class="bg-card border border-warmBorder rounded-3xl p-4 space-y-3 shadow-warm">
+        <div class="flex items-center justify-between">
+          <h2 class="font-serif text-lg font-semibold text-espresso flex items-center gap-2">
+            🕹️ Consolas y otros objetos
+          </h2>
+          <span id="stats-others-total" class="px-2.5 py-0.5 rounded-full bg-terracotta/15 text-terracotta text-xs font-bold">0</span>
+        </div>
+        <div id="stats-others-breakdown" class="space-y-2.5"></div>
+      </div>
+
+      <!-- Reparto por propietario -->
+      <div class="bg-card border border-warmBorder rounded-3xl p-4 space-y-3 shadow-warm">
+        <h2 class="font-serif text-lg font-semibold text-espresso flex items-center gap-2">
+          👥 Reparto de la colección
+        </h2>
+        <div id="stats-by-owner" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+    <!-- ==================== PANTALLA 5: AJUSTES, PAREJA Y EXPORTACIÓN ==================== -->
     <section id="view-settings" class="hidden px-5 pt-6 space-y-5">
       <header class="flex items-start justify-between gap-2">
         <div>
@@ -518,6 +681,26 @@
 
         <button onclick="saveNames()" class="w-full py-2.5 rounded-xl bg-sand border border-warmBorder text-xs font-semibold text-espresso hover:bg-warmBorder/50 transition">
           Guardar nombres
+        </button>
+      </div>
+
+      <!-- Tarjeta Exportar a Excel / CSV -->
+      <div class="bg-card border border-warmBorder rounded-3xl p-4 space-y-3 shadow-warm">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <h2 class="font-serif text-lg font-semibold text-espresso">Copia de seguridad Excel</h2>
+            <p class="text-xs text-taupe mt-0.5 leading-relaxed">
+              Descarga vuestra colección y lista de deseos en un archivo compatible con Microsoft Excel y Google Sheets.
+            </p>
+          </div>
+          <span class="text-2xl">📑</span>
+        </div>
+
+        <button onclick="exportCollectionToCSV()" class="w-full py-3 rounded-2xl bg-espresso text-cream text-xs font-semibold shadow-sm hover:opacity-90 active:scale-[0.99] transition flex items-center justify-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2M7 10l5 5 5-5M12 15V3"/>
+          </svg>
+          Descargar archivo Excel (.csv)
         </button>
       </div>
 
@@ -590,41 +773,58 @@
         </div>
       </div>
 
-      <!-- Guía rápida de instalación en móvil -->
+      <!-- API Key opcional de RAWG para carátulas avanzadas -->
       <div class="bg-card border border-warmBorder rounded-3xl p-4 space-y-2.5 shadow-warm">
         <h3 class="font-serif text-base font-semibold text-espresso flex items-center gap-2">
-          📲 Instalar como App en el móvil
+          🎮 API Key gratuita de RAWG (opcional)
         </h3>
-        <ul class="text-xs text-taupe space-y-1.5 leading-relaxed">
-          <li><strong class="text-espresso">Android (Chrome):</strong> Toca los 3 puntos arriba a la derecha (⋮) → <em>"Añadir a pantalla de inicio"</em>.</li>
-          <li><strong class="text-espresso">iPhone (Safari):</strong> Toca el botón Compartir abajo (□↑) → <em>"Añadir a pantalla de inicio"</em>.</li>
-        </ul>
+        <p class="text-xs text-taupe leading-relaxed">
+          La búsqueda de carátulas funciona sin configurar nada, pero si creas una clave gratuita en <em>rawg.io/apidocs</em> y la pegas aquí, tendrás aún más carátulas de juegos.
+        </p>
+        <div class="flex gap-2">
+          <input
+            id="setting-rawg-key"
+            type="text"
+            placeholder="Pega tu clave de RAWG (opcional)"
+            class="flex-1 px-3 py-2 rounded-xl bg-cream border border-warmBorder text-xs text-espresso focus:outline-none focus:ring-2 focus:ring-terracotta/40"
+          />
+          <button onclick="saveRawgKey()" class="px-3.5 py-2 rounded-xl bg-sand border border-warmBorder text-xs font-semibold text-espresso">
+            Guardar
+          </button>
+        </div>
       </div>
     </section>
 
-    <!-- ==================== BARRA DE NAVEGACIÓN INFERIOR ==================== -->
-    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-card/95 backdrop-blur-md border-t border-warmBorder shadow-nav px-6 py-2.5 flex items-center justify-around z-30">
-      <button onclick="switchTab('collection')" id="nav-collection" class="nav-btn flex flex-col items-center gap-1 px-4 py-1 rounded-2xl text-terracotta font-semibold transition">
+    <!-- ==================== BARRA DE NAVEGACIÓN INFERIOR (4 PESTAÑAS) ==================== -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-card/95 backdrop-blur-md border-t border-warmBorder shadow-nav px-3 py-2.5 flex items-center justify-around z-30">
+      <button onclick="switchTab('collection')" id="nav-collection" class="nav-btn flex flex-col items-center gap-1 px-3 py-1 rounded-2xl text-terracotta font-semibold transition">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/>
         </svg>
-        <span class="text-[11px]">Colección</span>
+        <span class="text-[10px]">Colección</span>
       </button>
 
-      <button onclick="openNewItemForm()" id="nav-add" class="nav-btn flex flex-col items-center gap-1 px-4 py-1 rounded-2xl text-taupe hover:text-espresso transition">
+      <button onclick="openNewItemForm()" id="nav-add" class="nav-btn flex flex-col items-center gap-1 px-3 py-1 rounded-2xl text-taupe hover:text-espresso transition">
         <div class="w-7 h-7 rounded-full bg-terracotta text-white flex items-center justify-center shadow-sm -mt-1">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
             <path stroke-linecap="round" d="M12 5v14M5 12h14"/>
           </svg>
         </div>
-        <span class="text-[11px] font-medium">Añadir</span>
+        <span class="text-[10px] font-medium">Añadir</span>
       </button>
 
-      <button onclick="switchTab('settings')" id="nav-settings" class="nav-btn flex flex-col items-center gap-1 px-4 py-1 rounded-2xl text-taupe hover:text-espresso transition">
+      <button onclick="switchTab('stats')" id="nav-stats" class="nav-btn flex flex-col items-center gap-1 px-3 py-1 rounded-2xl text-taupe hover:text-espresso transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M18 20V10M12 20V4M6 20v-6"/>
+        </svg>
+        <span class="text-[10px] font-medium">Estadísticas</span>
+      </button>
+
+      <button onclick="switchTab('settings')" id="nav-settings" class="nav-btn flex flex-col items-center gap-1 px-3 py-1 rounded-2xl text-taupe hover:text-espresso transition">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
         </svg>
-        <span class="text-[11px] font-medium">Ajustes</span>
+        <span class="text-[10px] font-medium">Ajustes</span>
       </button>
     </nav>
 
@@ -658,11 +858,34 @@
       </div>
     </div>
 
+    <!-- ==================== MODAL BUSCADOR DE CARÁTULAS Y DATOS ==================== -->
+    <div id="game-search-modal" class="hidden fixed inset-0 z-50 bg-espresso/70 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="bg-cream border border-warmBorder rounded-3xl w-full max-w-sm p-5 space-y-4 shadow-2xl max-h-[85vh] flex flex-col">
+        <div class="flex items-center justify-between">
+          <h3 class="font-serif text-lg font-semibold text-espresso">Buscar carátula y ficha</h3>
+          <button onclick="closeGameSearchModal()" class="w-8 h-8 rounded-full bg-sand text-espresso flex items-center justify-center font-bold">
+            ×
+          </button>
+        </div>
+
+        <div class="flex gap-2">
+          <input id="cover-search-input" type="search" placeholder="Nombre del juego o libro..." onkeydown="if(event.key==='Enter'){event.preventDefault();runCoverSearch();}" class="flex-1 px-3 py-2 rounded-xl bg-card border border-warmBorder text-sm text-espresso" />
+          <button type="button" onclick="runCoverSearch()" class="px-4 py-2 rounded-xl bg-terracotta text-white text-xs font-semibold">
+            Buscar
+          </button>
+        </div>
+
+        <div id="cover-search-results" class="flex-1 overflow-y-auto space-y-2.5 pr-1 text-xs text-taupe">
+          Escribe el título arriba y pulsa Buscar para encontrar la portada y rellenar los datos automáticamente.
+        </div>
+      </div>
+    </div>
+
     <!-- ==================== MODAL CONFIRMACIÓN BORRADO ==================== -->
     <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-espresso/60 backdrop-blur-sm flex items-center justify-center p-4">
       <div class="bg-card border border-warmBorder rounded-3xl w-full max-w-xs p-5 space-y-4 shadow-2xl text-center">
         <h3 class="font-serif text-lg font-semibold text-espresso">¿Eliminar este objeto?</h3>
-        <p class="text-xs text-taupe">Se borrará de la colección compartida para los dos.</p>
+        <p class="text-xs text-taupe">Se borrará de la lista compartida para los dos.</p>
         <div class="grid grid-cols-2 gap-2.5 pt-1">
           <button onclick="closeConfirmModal()" class="py-2.5 rounded-xl bg-sand text-espresso text-xs font-semibold">
             Cancelar
@@ -715,11 +938,14 @@
       inviteCode: localStorage.getItem('mc_invite_code') || '',
       myName: localStorage.getItem('mc_my_name') || 'Tú',
       partnerName: localStorage.getItem('mc_partner_name') || 'Alex',
+      rawgApiKey: localStorage.getItem('mc_rawg_key') || '',
       items: [],
+      listMode: 'collection', // 'collection' | 'wishlist'
       selectedCategory: 'Todos',
       searchQuery: '',
       selectedPlatform: 'ALL',
       selectedOwner: 'ALL',
+      sortBy: 'newest',
       currentPhotos: [],
       activeDetailId: null,
       unsubscribeItems: null,
@@ -831,7 +1057,6 @@
         snapshot.forEach((docSnap) => {
           list.push({ id: docSnap.id, ...docSnap.data() });
         });
-        list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
         state.items = list;
         refreshAllUI();
       }, () => {});
@@ -902,17 +1127,43 @@
       document.getElementById('invite-code-display').textContent = state.inviteCode || '7K3F-Q9HZ';
       document.getElementById('setting-my-name').value = state.myName;
       document.getElementById('setting-partner-name').value = state.partnerName;
+      document.getElementById('setting-rawg-key').value = state.rawgApiKey;
       document.getElementById('avatar-initials').textContent = (state.myName || 'TÚ').slice(0, 2).toUpperCase();
+
+      const ownedItems = state.items.filter(i => !i.isWishlist);
+      const wishItems = state.items.filter(i => Boolean(i.isWishlist));
+      document.getElementById('count-owned-tab').textContent = ownedItems.length;
+      document.getElementById('count-wish-tab').textContent = wishItems.length;
 
       updateOwnerLabels();
       updatePlatformFilterOptions();
       renderCollectionList();
+      renderStatsView();
 
       if (state.activeDetailId) {
         const current = state.items.find(i => i.id === state.activeDetailId);
         if (current) renderDetailView(current);
       }
     }
+
+    window.setListMode = function(mode) {
+      state.listMode = mode;
+      const btnCol = document.getElementById('mode-btn-collection');
+      const btnWish = document.getElementById('mode-btn-wishlist');
+      const titleEl = document.getElementById('main-screen-title');
+
+      if (mode === 'wishlist') {
+        btnWish.className = 'py-2 px-3 rounded-xl text-xs font-semibold bg-card text-espresso shadow-sm transition flex items-center justify-center gap-1.5';
+        btnCol.className = 'py-2 px-3 rounded-xl text-xs font-medium text-taupe hover:text-espresso transition flex items-center justify-center gap-1.5';
+        titleEl.textContent = 'Lista de deseos';
+      } else {
+        btnCol.className = 'py-2 px-3 rounded-xl text-xs font-semibold bg-card text-espresso shadow-sm transition flex items-center justify-center gap-1.5';
+        btnWish.className = 'py-2 px-3 rounded-xl text-xs font-medium text-taupe hover:text-espresso transition flex items-center justify-center gap-1.5';
+        titleEl.textContent = 'Mi colección';
+      }
+      updatePlatformFilterOptions();
+      renderCollectionList();
+    };
 
     function getOwnerDisplayLabel(ownerKey) {
       const me = state.myName || 'Tú';
@@ -944,21 +1195,22 @@
     function updatePlatformFilterOptions() {
       const select = document.getElementById('filter-platform');
       const currentVal = select.value;
-      const platforms = new Set();
-      state.items.forEach(item => {
-        if (item.platform && item.platform.trim()) {
-          platforms.add(item.platform.trim());
-        }
+      const values = new Set();
+
+      const activeList = state.items.filter(i => state.listMode === 'wishlist' ? Boolean(i.isWishlist) : !i.isWishlist);
+      activeList.forEach(item => {
+        if (item.platform && item.platform.trim()) values.add(item.platform.trim());
+        if (item.genre && item.genre.trim()) values.add(item.genre.trim());
       });
 
-      select.innerHTML = `<option value="ALL">Todas las plataformas</option>`;
-      Array.from(platforms).sort().forEach(p => {
+      select.innerHTML = `<option value="ALL">Plataforma / Gén.</option>`;
+      Array.from(values).sort().forEach(p => {
         const opt = document.createElement('option');
         opt.value = p;
         opt.textContent = p;
         select.appendChild(opt);
       });
-      if (Array.from(platforms).includes(currentVal)) {
+      if (Array.from(values).includes(currentVal)) {
         select.value = currentVal;
       }
     }
@@ -978,29 +1230,70 @@
       }
     }
 
-    function renderCollectionList() {
-      const total = state.items.length;
-      const gamesCount = state.items.filter(i => i.type === 'Videojuego').length;
-      const booksCount = state.items.filter(i => i.type === 'Libro').length;
-      const consolesCount = state.items.filter(i => i.type === 'Consola').length;
-      const othersCount = state.items.filter(i => i.type === 'Otro').length;
+    function getPriorityWeight(p) {
+      if (p === 'Alta') return 3;
+      if (p === 'Media') return 2;
+      return 1;
+    }
 
-      document.getElementById('collection-summary').textContent =
-        `${total} ${total === 1 ? 'objeto compartido' : 'objetos compartidos'}`;
+    function sortItemsArray(list) {
+      const copy = [...list];
+      switch (state.sortBy) {
+        case 'oldest':
+          return copy.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+        case 'az':
+          return copy.sort((a, b) => (a.title || '').localeCompare(b.title || '', 'es', { sensitivity: 'base' }));
+        case 'za':
+          return copy.sort((a, b) => (b.title || '').localeCompare(a.title || '', 'es', { sensitivity: 'base' }));
+        case 'platform':
+          return copy.sort((a, b) => (a.platform || 'zzz').localeCompare(b.platform || 'zzz', 'es', { sensitivity: 'base' }));
+        case 'priority':
+          return copy.sort((a, b) => getPriorityWeight(b.priority) - getPriorityWeight(a.priority));
+        case 'newest':
+        default:
+          return copy.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      }
+    }
+
+    function renderCollectionList() {
+      const modeItems = state.items.filter(i => state.listMode === 'wishlist' ? Boolean(i.isWishlist) : !i.isWishlist);
+      const total = modeItems.length;
+      const gamesCount = modeItems.filter(i => i.type === 'Videojuego').length;
+      const booksCount = modeItems.filter(i => i.type === 'Libro').length;
+      const consolesCount = modeItems.filter(i => i.type === 'Consola').length;
+      const othersCount = modeItems.filter(i => i.type === 'Otro').length;
+
+      document.getElementById('collection-summary').textContent = state.listMode === 'wishlist'
+        ? `${total} ${total === 1 ? 'deseo guardado' : 'deseos guardados'}`
+        : `${total} ${total === 1 ? 'objeto compartido' : 'objetos compartidos'}`;
+
       document.getElementById('collection-breakdown').textContent =
         `${gamesCount} videojuegos · ${booksCount} libros · ${consolesCount} consolas · ${othersCount} otros`;
 
-      const filtered = state.items.filter(item => {
+      const headingMap = {
+        newest: 'Lo más reciente',
+        oldest: 'Lo más antiguo',
+        az: 'Orden alfabético (A-Z)',
+        za: 'Orden alfabético (Z-A)',
+        platform: 'Ordenado por plataforma',
+        priority: 'Por prioridad de deseo'
+      };
+      document.getElementById('list-section-heading').textContent = headingMap[state.sortBy] || 'Lo más reciente';
+
+      const filtered = sortItemsArray(modeItems.filter(item => {
         const matchCat = state.selectedCategory === 'Todos' || item.type === state.selectedCategory;
-        const matchPlat = state.selectedPlatform === 'ALL' || (item.platform || '').trim() === state.selectedPlatform;
+        const matchPlat = state.selectedPlatform === 'ALL' ||
+          (item.platform || '').trim() === state.selectedPlatform ||
+          (item.genre || '').trim() === state.selectedPlatform;
         const matchOwner = state.selectedOwner === 'ALL' || (item.owner || 'both') === state.selectedOwner;
         const q = state.searchQuery.toLowerCase().trim();
         const matchSearch = !q ||
           (item.title || '').toLowerCase().includes(q) ||
           (item.platform || '').toLowerCase().includes(q) ||
+          (item.genre || '').toLowerCase().includes(q) ||
           (item.barcode || '').toLowerCase().includes(q);
         return matchCat && matchPlat && matchOwner && matchSearch;
-      });
+      }));
 
       document.getElementById('filtered-count').textContent =
         filtered.length !== total ? `${filtered.length} resultados` : '';
@@ -1008,9 +1301,20 @@
       const listEl = document.getElementById('items-list');
       const emptyEl = document.getElementById('empty-state');
 
-      if (state.items.length === 0) {
+      if (modeItems.length === 0) {
         listEl.innerHTML = '';
         emptyEl.classList.remove('hidden');
+        if (state.listMode === 'wishlist') {
+          document.getElementById('empty-icon').textContent = '🎁';
+          document.getElementById('empty-title').textContent = 'Vuestra lista de deseos está vacía';
+          document.getElementById('empty-desc').innerHTML = 'Apuntad aquí juegos, libros o consolas que os gustaría conseguir o regalaros.';
+          document.getElementById('seed-btn').classList.add('hidden');
+        } else {
+          document.getElementById('empty-icon').textContent = '✨';
+          document.getElementById('empty-title').textContent = 'Vuestra estantería está vacía';
+          document.getElementById('empty-desc').innerHTML = 'Empezad añadiendo vuestro primer videojuego, consola o libro con el botón <strong>+</strong> o cargad unos ejemplos.';
+          document.getElementById('seed-btn').classList.remove('hidden');
+        }
         return;
       }
 
@@ -1028,6 +1332,7 @@
         const meta = getCategoryMeta(item.type);
         const cover = item.photos && item.photos.length > 0 ? item.photos[0] : null;
         const ownerBadge = getOwnerDisplayLabel(item.owner);
+        const subtitleParts = [item.platform, item.genre].filter(Boolean);
 
         return `
           <article onclick="openDetail('${item.id}')" class="cursor-pointer bg-card border border-warmBorder/90 rounded-3xl p-3.5 shadow-warm hover:border-terracotta/50 active:scale-[0.99] transition flex gap-3.5 items-center">
@@ -1053,13 +1358,13 @@
               </h3>
 
               <p class="text-xs text-taupe truncate">
-                ${item.platform ? `${meta.icon} ${escapeHtml(item.platform)}` : `Estado: ${escapeHtml(item.condition || 'Bueno')}`}
+                ${subtitleParts.length ? `${meta.icon} ${escapeHtml(subtitleParts.join(' · '))}` : `Estado: ${escapeHtml(item.condition || 'Bueno')}`}
               </p>
 
-              <div class="pt-1 flex items-center justify-between text-[11px] text-taupe/90">
-                <span>Añadido el ${formatSpanishDate(item.createdAt)}</span>
-                <span class="px-2 py-0.5 rounded-md bg-cream border border-warmBorder text-[10px] font-medium text-espresso">
-                  ${escapeHtml(item.condition || 'Bueno')}
+              <div class="pt-1 flex items-center justify-between text-[11px] text-taupe/90 gap-2">
+                <span>${item.isWishlist ? (item.price ? `💰 ${escapeHtml(item.price)}` : `Añadido ${formatSpanishDate(item.createdAt)}`) : `Añadido ${formatSpanishDate(item.createdAt)}`}</span>
+                <span class="px-2 py-0.5 rounded-md bg-cream border border-warmBorder text-[10px] font-medium text-espresso shrink-0">
+                  ${item.isWishlist ? `Prioridad ${escapeHtml(item.priority || 'Media')}` : escapeHtml(item.condition || 'Bueno')}
                 </span>
               </div>
             </div>
@@ -1072,8 +1377,154 @@
       }).join('');
     }
 
+    // ==================== ESTADÍSTICAS ====================
+    function renderStatsView() {
+      const owned = state.items.filter(i => !i.isWishlist);
+      const wish = state.items.filter(i => Boolean(i.isWishlist));
+
+      const games = owned.filter(i => i.type === 'Videojuego');
+      const books = owned.filter(i => i.type === 'Libro');
+      const consoles = owned.filter(i => i.type === 'Consola');
+      const others = owned.filter(i => i.type === 'Otro');
+
+      document.getElementById('stats-overview-grid').innerHTML = `
+        <div class="bg-card border border-warmBorder rounded-3xl p-4 shadow-warm">
+          <p class="text-xs text-taupe font-medium">Total en colección</p>
+          <p class="font-serif text-3xl font-bold text-espresso mt-1">${owned.length}</p>
+          <p class="text-[11px] text-terracotta mt-1 font-medium">+ ${wish.length} en wishlist</p>
+        </div>
+        <div class="bg-card border border-warmBorder rounded-3xl p-4 shadow-warm">
+          <p class="text-xs text-taupe font-medium">Desglose rápido</p>
+          <p class="text-xs font-semibold text-espresso mt-1.5">🎮 ${games.length} videojuegos</p>
+          <p class="text-xs font-semibold text-espresso mt-0.5">📖 ${books.length} libros</p>
+          <p class="text-xs font-semibold text-espresso mt-0.5">🕹️ ${consoles.length} consolas · 📦 ${others.length} otros</p>
+        </div>
+      `;
+
+      // 1. Videojuegos por consola
+      document.getElementById('stats-games-total').textContent = `${games.length} en total`;
+      const consoleCounts = {};
+      games.forEach(g => {
+        const key = (g.platform || '').trim() || 'Sin consola especificada';
+        consoleCounts[key] = (consoleCounts[key] || 0) + 1;
+      });
+      document.getElementById('stats-games-by-console').innerHTML = renderBarBreakdown(consoleCounts, games.length, 'No hay videojuegos registrados todavía.');
+
+      // 2. Libros por género
+      document.getElementById('stats-books-total').textContent = `${books.length} en total`;
+      const genreCounts = {};
+      books.forEach(b => {
+        const key = (b.genre || '').trim() || 'Sin género especificado';
+        genreCounts[key] = (genreCounts[key] || 0) + 1;
+      });
+      document.getElementById('stats-books-by-genre').innerHTML = renderBarBreakdown(genreCounts, books.length, 'No hay libros registrados todavía.');
+
+      // 3. Consolas y otros objetos
+      const consolesAndOthers = [...consoles, ...others];
+      document.getElementById('stats-others-total').textContent = `${consolesAndOthers.length} en total`;
+      const otherCounts = {};
+      consoles.forEach(c => {
+        const key = `🕹️ Consola: ${(c.platform || c.title || 'Sin especificar').trim()}`;
+        otherCounts[key] = (otherCounts[key] || 0) + 1;
+      });
+      others.forEach(o => {
+        const key = `📦 ${(o.genre || o.platform || 'Otros objetos').trim()}`;
+        otherCounts[key] = (otherCounts[key] || 0) + 1;
+      });
+      document.getElementById('stats-others-breakdown').innerHTML = renderBarBreakdown(otherCounts, consolesAndOthers.length, 'No hay consolas ni otros objetos todavía.');
+
+      // 4. Por propietario
+      const ownerCounts = {};
+      owned.forEach(item => {
+        const label = getOwnerDisplayLabel(item.owner);
+        ownerCounts[label] = (ownerCounts[label] || 0) + 1;
+      });
+      document.getElementById('stats-by-owner').innerHTML = renderBarBreakdown(ownerCounts, owned.length, 'Añade objetos para ver el reparto.');
+    }
+
+    function renderBarBreakdown(countsObj, total, emptyMsg) {
+      const entries = Object.entries(countsObj).sort((a, b) => b[1] - a[1]);
+      if (entries.length === 0 || total === 0) {
+        return `<p class="text-xs text-taupe italic">${emptyMsg}</p>`;
+      }
+      return entries.map(([label, count]) => {
+        const pct = Math.round((count / total) * 100);
+        return `
+          <div class="space-y-1">
+            <div class="flex justify-between items-center text-xs">
+              <span class="font-medium text-espresso truncate pr-2">${escapeHtml(label)}</span>
+              <span class="font-semibold text-espresso shrink-0">${count} <span class="text-taupe font-normal">(${pct}%)</span></span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-sand overflow-hidden">
+              <div class="h-full rounded-full bg-terracotta transition-all duration-500" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ==================== EXPORTAR A EXCEL / CSV ====================
+    window.exportCollectionToCSV = function() {
+      if (state.items.length === 0) {
+        showToast('No hay objetos para exportar todavía');
+        return;
+      }
+
+      const headers = [
+        'Lista',
+        'Tipo',
+        'Título',
+        'Plataforma / Autor',
+        'Género / Subtipo',
+        'Propietario',
+        'Estado',
+        'Prioridad Wishlist',
+        'Precio Aprox',
+        'Código de Barras',
+        'Fecha Añadido',
+        'Notas'
+      ];
+
+      const rows = state.items.map(item => [
+        item.isWishlist ? 'Lista de deseos' : 'Mi Colección',
+        item.type || '',
+        item.title || '',
+        item.platform || '',
+        item.genre || '',
+        getOwnerDisplayLabel(item.owner),
+        item.condition || '',
+        item.isWishlist ? (item.priority || 'Media') : '',
+        item.isWishlist ? (item.price || '') : '',
+        item.barcode || '',
+        formatSpanishDate(item.createdAt),
+        (item.notes || '').replace(/\r?\n/g, ' ')
+      ]);
+
+      const escapeCsv = (val) => `"${String(val).replace(/"/g, '""')}"`;
+      const csvLines = [
+        headers.map(escapeCsv).join(';'),
+        ...rows.map(r => r.map(escapeCsv).join(';'))
+      ];
+
+      // BOM UTF-8 (\uFEFF) para que Excel abra acentos y eñes perfectamente
+      const csvContent = '\uFEFF' + csvLines.join('\r\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+
+      const link = document.createElement('a');
+      const dateStr = new Date().toISOString().slice(0, 10);
+      link.href = url;
+      link.download = `Mi_Coleccion_${dateStr}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+
+      showToast('Archivo Excel (.csv) descargado');
+    };
+
     window.switchTab = function(tabName) {
-      ['collection', 'add', 'detail', 'settings'].forEach(v => {
+      ['collection', 'add', 'detail', 'stats', 'settings'].forEach(v => {
         document.getElementById(`view-${v}`).classList.add('hidden');
       });
       document.getElementById(`view-${tabName}`).classList.remove('hidden');
@@ -1089,6 +1540,7 @@
         activeNav.classList.add('text-terracotta', 'font-semibold');
       }
 
+      if (tabName === 'stats') renderStatsView();
       if (tabName !== 'detail') state.activeDetailId = null;
       window.scrollTo({ top: 0, behavior: 'smooth' });
     };
@@ -1123,30 +1575,43 @@
       container.innerHTML = html;
     }
 
+    function compressImageDataUrl(dataUrl) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const MAX_DIM = 580;
+          let w = img.width;
+          let h = img.height;
+          if (w > h && w > MAX_DIM) {
+            h = Math.round((h * MAX_DIM) / w);
+            w = MAX_DIM;
+          } else if (h > MAX_DIM) {
+            w = Math.round((w * MAX_DIM) / h);
+            h = MAX_DIM;
+          }
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          try {
+            resolve(canvas.toDataURL('image/jpeg', 0.65));
+          } catch (_) {
+            resolve(dataUrl);
+          }
+        };
+        img.onerror = () => resolve(dataUrl);
+        img.src = dataUrl;
+      });
+    }
+
     function compressImageFile(file) {
       return new Promise((resolve) => {
         const reader = new FileReader();
-        reader.onload = (e) => {
-          const img = new Image();
-          img.onload = () => {
-            const canvas = document.createElement('canvas');
-            const MAX_DIM = 600;
-            let w = img.width;
-            let h = img.height;
-            if (w > h && w > MAX_DIM) {
-              h = Math.round((h * MAX_DIM) / w);
-              w = MAX_DIM;
-            } else if (h > MAX_DIM) {
-              w = Math.round((w * MAX_DIM) / h);
-              h = MAX_DIM;
-            }
-            canvas.width = w;
-            canvas.height = h;
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0, w, h);
-            resolve(canvas.toDataURL('image/jpeg', 0.65));
-          };
-          img.src = e.target.result;
+        reader.onload = async (e) => {
+          const compressed = await compressImageDataUrl(e.target.result);
+          resolve(compressed);
         };
         reader.readAsDataURL(file);
       });
@@ -1176,13 +1641,32 @@
       renderPhotoSlots();
     };
 
+    window.toggleWishlistFields = function() {
+      const selected = document.querySelector('input[name="item-list-type"]:checked')?.value || 'collection';
+      const extra = document.getElementById('wishlist-extra-fields');
+      const btnText = document.getElementById('submit-btn-text');
+      const isEdit = Boolean(document.getElementById('edit-item-id').value);
+
+      if (selected === 'wishlist') {
+        extra.classList.remove('hidden');
+        if (!isEdit) btnText.textContent = 'Guardar en lista de deseos';
+      } else {
+        extra.classList.add('hidden');
+        if (!isEdit) btnText.textContent = 'Guardar en mi colección';
+      }
+    };
+
     window.openNewItemForm = function() {
       document.getElementById('edit-item-id').value = '';
       document.getElementById('form-heading').textContent = 'Añadir un objeto';
-      document.getElementById('submit-btn-text').textContent = 'Guardar en mi colección';
       document.getElementById('cancel-edit-btn').classList.add('hidden');
       document.getElementById('item-form').reset();
       document.getElementById('notes-counter').textContent = '0/500';
+
+      const defaultRadio = document.querySelector(`input[name="item-list-type"][value="${state.listMode}"]`);
+      if (defaultRadio) defaultRadio.checked = true;
+      toggleWishlistFields();
+
       state.currentPhotos = [];
       updatePlatformPlaceholder();
       renderPhotoSlots();
@@ -1198,10 +1682,17 @@
       document.getElementById('submit-btn-text').textContent = 'Guardar cambios';
       document.getElementById('cancel-edit-btn').classList.remove('hidden');
 
+      const listRadio = document.querySelector(`input[name="item-list-type"][value="${item.isWishlist ? 'wishlist' : 'collection'}"]`);
+      if (listRadio) listRadio.checked = true;
+      toggleWishlistFields();
+
+      document.getElementById('item-priority').value = item.priority || 'Media';
+      document.getElementById('item-price').value = item.price || '';
       document.getElementById('item-title').value = item.title || '';
       document.getElementById('item-type').value = item.type || 'Videojuego';
       updatePlatformPlaceholder();
       document.getElementById('item-platform').value = item.platform || '';
+      document.getElementById('item-genre').value = item.genre || '';
       document.getElementById('item-owner').value = item.owner || 'both';
       document.getElementById('item-condition').value = item.condition || 'Bueno';
       document.getElementById('item-barcode').value = item.barcode || '';
@@ -1226,19 +1717,29 @@
       const type = document.getElementById('item-type').value;
       const label = document.getElementById('platform-label');
       const input = document.getElementById('item-platform');
+      const genreLabel = document.getElementById('genre-label');
+      const genreInput = document.getElementById('item-genre');
 
       if (type === 'Libro') {
         label.textContent = 'Autor / Editorial';
         input.placeholder = 'Ej. Haruki Murakami';
+        genreLabel.textContent = 'Género literario';
+        genreInput.placeholder = 'Fantasía, Novela...';
       } else if (type === 'Consola') {
         label.textContent = 'Marca / Modelo';
         input.placeholder = 'Ej. Sony, Nintendo OLED';
+        genreLabel.textContent = 'Tipo / Edición';
+        genreInput.placeholder = 'Sobremesa, Portátil...';
       } else if (type === 'Otro') {
-        label.textContent = 'Categoría / Marca';
-        input.placeholder = 'Ej. LEGO, Juego de mesa';
+        label.textContent = 'Marca / Fabricante';
+        input.placeholder = 'Ej. LEGO, Devir...';
+        genreLabel.textContent = 'Categoría';
+        genreInput.placeholder = 'Juego de mesa, Figura...';
       } else {
         label.textContent = 'Plataforma';
         input.placeholder = 'PS5, Switch, Xbox...';
+        genreLabel.textContent = 'Género';
+        genreInput.placeholder = 'RPG, Acción...';
       }
     };
 
@@ -1251,10 +1752,16 @@
       }
 
       const editId = document.getElementById('edit-item-id').value;
+      const isWishlist = (document.querySelector('input[name="item-list-type"]:checked')?.value === 'wishlist');
+
       const payload = {
         title,
+        isWishlist,
+        priority: isWishlist ? document.getElementById('item-priority').value : '',
+        price: isWishlist ? document.getElementById('item-price').value.trim() : '',
         type: document.getElementById('item-type').value,
         platform: document.getElementById('item-platform').value.trim(),
+        genre: document.getElementById('item-genre').value.trim(),
         owner: document.getElementById('item-owner').value,
         condition: document.getElementById('item-condition').value,
         barcode: document.getElementById('item-barcode').value.trim(),
@@ -1275,7 +1782,7 @@
           } else {
             payload.createdAt = Date.now();
             await addDoc(colPath, payload);
-            showToast('¡Añadido a vuestra colección!');
+            showToast(isWishlist ? '¡Añadido a la wishlist!' : '¡Añadido a vuestra colección!');
           }
         } else {
           if (editId) {
@@ -1284,16 +1791,40 @@
             showToast('Objeto actualizado');
           } else {
             state.items.unshift({ id: 'local_' + Date.now(), createdAt: Date.now(), ...payload });
-            showToast('¡Añadido a vuestra colección!');
+            showToast(isWishlist ? '¡Añadido a la wishlist!' : '¡Añadido a vuestra colección!');
           }
           saveLocalItems();
         }
+        setListMode(isWishlist ? 'wishlist' : 'collection');
         switchTab('collection');
       } catch (err) {
         console.error(err);
         showToast('No se pudo guardar (revisa si las fotos pesan mucho).');
       } finally {
         btn.disabled = false;
+      }
+    };
+
+    window.moveWishlistToCollection = async function(itemId) {
+      const item = state.items.find(i => i.id === itemId);
+      if (!item) return;
+
+      try {
+        if (state.useCloud && state.collectionId) {
+          await updateDoc(doc(db, 'collections', state.collectionId, 'items', itemId), {
+            isWishlist: false,
+            updatedAt: Date.now()
+          });
+        } else {
+          item.isWishlist = false;
+          item.updatedAt = Date.now();
+          saveLocalItems();
+        }
+        showToast('¡Movido a vuestra colección!');
+        setListMode('collection');
+        switchTab('collection');
+      } catch (_) {
+        showToast('No se pudo mover el objeto');
       }
     };
 
@@ -1316,6 +1847,18 @@
       document.getElementById('detail-delete-btn').onclick = () => askDeleteItem(item.id);
 
       document.getElementById('detail-content').innerHTML = `
+        ${item.isWishlist ? `
+          <div class="bg-sand border border-warmBorder rounded-2xl p-3.5 flex items-center justify-between gap-3">
+            <div>
+              <p class="text-xs font-semibold text-espresso">🎁 En vuestra lista de deseos</p>
+              <p class="text-[11px] text-taupe">Prioridad: ${escapeHtml(item.priority || 'Media')}${item.price ? ` · ${escapeHtml(item.price)}` : ''}</p>
+            </div>
+            <button onclick="moveWishlistToCollection('${item.id}')" class="px-3 py-2 rounded-xl bg-terracotta text-white text-xs font-semibold shrink-0 shadow-sm hover:bg-terracottaDark transition">
+              ¡Ya lo tenemos!
+            </button>
+          </div>
+        ` : ''}
+
         <div class="flex gap-4 items-start">
           <div onclick="${mainPhoto ? `openLightbox('${mainPhoto}')` : ''}" class="${mainPhoto ? 'cursor-pointer' : ''} w-28 h-36 rounded-2xl bg-sand border border-warmBorder overflow-hidden shrink-0 flex items-center justify-center shadow-warm">
             ${mainPhoto
@@ -1337,6 +1880,7 @@
             </h1>
 
             ${item.platform ? `<p class="text-sm font-medium text-espresso/85">${meta.icon} ${escapeHtml(item.platform)}</p>` : ''}
+            ${item.genre ? `<p class="text-xs text-taupe">🏷️ ${escapeHtml(item.genre)}</p>` : ''}
 
             <p class="text-xs text-taupe">Añadido el ${formatSpanishDate(item.createdAt)}</p>
           </div>
@@ -1366,8 +1910,8 @@
               <p class="text-xs font-semibold text-espresso mt-1">${escapeHtml(item.condition || 'Bueno')}</p>
             </div>
             <div class="bg-card border border-warmBorder rounded-2xl p-3">
-              <p class="text-[10px] text-taupe">Añadido</p>
-              <p class="text-xs font-semibold text-espresso mt-1">${formatSpanishDate(item.createdAt)}</p>
+              <p class="text-[10px] text-taupe">Género</p>
+              <p class="text-xs font-semibold text-espresso mt-1 truncate">${item.genre ? escapeHtml(item.genre) : '—'}</p>
             </div>
             <div class="bg-card border border-warmBorder rounded-2xl p-3">
               <p class="text-[10px] text-taupe">Código</p>
@@ -1419,6 +1963,7 @@
       document.getElementById('confirm-modal').classList.add('hidden');
     };
 
+    // ==================== ESCÁNER Y BÚSQUEDA AUTOMÁTICA DE JUEGOS Y PORTADAS ====================
     let html5QrScanner = null;
 
     window.openScannerModal = async function() {
@@ -1472,41 +2017,296 @@
       handleScannedBarcode(val);
     };
 
+    function cleanGameTitleForSearch(rawTitle) {
+      return rawTitle
+        .replace(/\b(PS5|PS4|PlayStation\s*[45]|Nintendo\s*Switch|Switch|Xbox\s*Series\s*X|Xbox\s*One|Standard\s*Edition|Edici[oó]n\s*Est[aá]ndar|PAL\s*ES|PAL|ESPA[ÑN]A)\b/gi, '')
+        .replace(/[-–:|()[\]]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function detectPlatformFromText(text) {
+      const t = text.toLowerCase();
+      if (t.includes('ps5') || t.includes('playstation 5')) return 'PS5';
+      if (t.includes('ps4') || t.includes('playstation 4')) return 'PS4';
+      if (t.includes('switch')) return 'Nintendo Switch';
+      if (t.includes('xbox series')) return 'Xbox Series X';
+      if (t.includes('xbox one')) return 'Xbox One';
+      if (t.includes('3ds')) return 'Nintendo 3DS';
+      return '';
+    }
+
+    async function fetchGameCoverFromApis(queryTitle) {
+      const cleaned = cleanGameTitleForSearch(queryTitle);
+      if (!cleaned) return null;
+
+      // 1. Si el usuario configuró clave gratuita de RAWG
+      if (state.rawgApiKey) {
+        try {
+          const r = await fetch(`https://api.rawg.io/api/games?key=${encodeURIComponent(state.rawgApiKey)}&search=${encodeURIComponent(cleaned)}&page_size=1`);
+          const data = await r.json();
+          if (data.results && data.results.length > 0) {
+            const g = data.results[0];
+            return {
+              title: g.name,
+              coverUrl: g.background_image || '',
+              genre: (g.genres && g.genres[0]) ? g.genres[0].name : '',
+              platform: (g.platforms && g.platforms[0] && g.platforms[0].platform) ? g.platforms[0].platform.name : ''
+            };
+          }
+        } catch (_) {}
+      }
+
+      // 2. Fallback sin API key: API pública de CheapShark / Steam / iTunes para carátula
+      try {
+        const csRes = await fetch(`https://www.cheapshark.com/api/1.0/games?title=${encodeURIComponent(cleaned)}&limit=1`);
+        const csData = await csRes.json();
+        if (Array.isArray(csData) && csData.length > 0) {
+          const hit = csData[0];
+          let highResCover = hit.thumb || '';
+          if (hit.steamAppID) {
+            highResCover = `https://cdn.akamai.steamstatic.com/steam/apps/${hit.steamAppID}/library_600x900.jpg`;
+          }
+          return {
+            title: hit.external || cleaned,
+            coverUrl: highResCover,
+            genre: '',
+            platform: ''
+          };
+        }
+      } catch (_) {}
+
+      return null;
+    }
+
+    async function addCoverUrlToPhotos(url) {
+      if (!url || state.currentPhotos.length >= 3) return;
+      try {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('No se pudo descargar');
+        const blob = await res.blob();
+        const dataUrl = await new Promise((resolve) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.readAsDataURL(blob);
+        });
+        const compressed = await compressImageDataUrl(dataUrl);
+        state.currentPhotos.unshift(compressed);
+        renderPhotoSlots();
+      } catch (_) {
+        // Si el servidor externo bloquea descarga directa (CORS), guardamos la URL directa
+        state.currentPhotos.unshift(url);
+        renderPhotoSlots();
+      }
+    }
+
     async function handleScannedBarcode(code) {
       document.getElementById('item-barcode').value = code;
-      showToast(`Código ${code} leído. Buscando datos...`);
+      showToast(`Código ${code} leído. Buscando ficha y portada...`);
 
-      try {
-        const bookRes = await fetch(`https://openlibrary.org/api/books?bibkeys=ISBN:${encodeURIComponent(code)}&format=json&jscmd=data`);
-        const bookData = await bookRes.json();
-        const bookKey = `ISBN:${code}`;
-        if (bookData[bookKey]) {
-          const info = bookData[bookKey];
-          document.getElementById('item-title').value = info.title || '';
-          document.getElementById('item-type').value = 'Libro';
-          updatePlatformPlaceholder();
-          if (info.authors && info.authors.length > 0) {
-            document.getElementById('item-platform').value = info.authors[0].name;
+      // 1. Si es ISBN de libro (empieza por 978 o 979) -> Open Library
+      if (code.startsWith('978') || code.startsWith('979')) {
+        try {
+          const bookRes = await fetch(`https://openlibrary.org/api/books?bibkeys=ISBN:${encodeURIComponent(code)}&format=json&jscmd=data`);
+          const bookData = await bookRes.json();
+          const bookKey = `ISBN:${code}`;
+          if (bookData[bookKey]) {
+            const info = bookData[bookKey];
+            document.getElementById('item-title').value = info.title || '';
+            document.getElementById('item-type').value = 'Libro';
+            updatePlatformPlaceholder();
+            if (info.authors && info.authors.length > 0) {
+              document.getElementById('item-platform').value = info.authors[0].name;
+            }
+            if (info.subjects && info.subjects.length > 0) {
+              document.getElementById('item-genre').value = info.subjects[0].name;
+            }
+            if (info.cover && (info.cover.large || info.cover.medium)) {
+              await addCoverUrlToPhotos(info.cover.large || info.cover.medium);
+            }
+            showToast('¡Libro y portada encontrados!');
+            return;
           }
-          showToast('¡Libro encontrado y rellenado!');
+        } catch (_) {}
+      }
+
+      // 2. Búsqueda de código de barras EAN/UPC de videojuegos y productos (UPCitemdb trial público)
+      try {
+        const upcRes = await fetch(`https://api.upcitemdb.com/prod/trial/lookup?upc=${encodeURIComponent(code)}`);
+        const upcData = await upcRes.json();
+        if (upcData && upcData.code === 'OK' && Array.isArray(upcData.items) && upcData.items.length > 0) {
+          const itemInfo = upcData.items[0];
+          const rawTitle = itemInfo.title || '';
+          const detectedPlat = detectPlatformFromText(rawTitle);
+          const cleanName = cleanGameTitleForSearch(rawTitle) || rawTitle;
+
+          document.getElementById('item-title').value = cleanName;
+          if (detectedPlat) {
+            document.getElementById('item-type').value = 'Videojuego';
+            updatePlatformPlaceholder();
+            document.getElementById('item-platform').value = detectedPlat;
+          }
+
+          // Intentar sacar portada oficial limpia
+          const gameMeta = await fetchGameCoverFromApis(cleanName);
+          if (gameMeta && gameMeta.coverUrl) {
+            await addCoverUrlToPhotos(gameMeta.coverUrl);
+            if (gameMeta.genre && !document.getElementById('item-genre').value) {
+              document.getElementById('item-genre').value = gameMeta.genre;
+            }
+          } else if (Array.isArray(itemInfo.images) && itemInfo.images.length > 0) {
+            await addCoverUrlToPhotos(itemInfo.images[0]);
+          }
+
+          showToast('¡Juego y portada encontrados!');
           return;
         }
       } catch (_) {}
 
+      // 3. Respaldo Open Food Facts / Open Products
       try {
         const prodRes = await fetch(`https://world.openfoodfacts.org/api/v0/product/${encodeURIComponent(code)}.json`);
         const prodData = await prodRes.json();
         if (prodData && prodData.status === 1 && prodData.product && prodData.product.product_name) {
           document.getElementById('item-title').value = prodData.product.product_name;
+          if (prodData.product.image_front_url) {
+            await addCoverUrlToPhotos(prodData.product.image_front_url);
+          }
           showToast('¡Producto encontrado!');
           return;
         }
       } catch (_) {}
 
-      showToast('Código guardado. Completa el nombre a mano.');
+      showToast('Código guardado. Usa "Buscar carátula" o rellena el título.');
       document.getElementById('item-title').focus();
     }
 
+    // Modal buscador manual de carátulas
+    window.openGameSearchModal = function(prefill = '') {
+      document.getElementById('game-search-modal').classList.remove('hidden');
+      const input = document.getElementById('cover-search-input');
+      input.value = prefill || document.getElementById('item-title').value.trim();
+      if (input.value) {
+        runCoverSearch();
+      } else {
+        document.getElementById('cover-search-results').innerHTML =
+          'Escribe el título arriba y pulsa Buscar para encontrar la portada y rellenar los datos automáticamente.';
+        input.focus();
+      }
+    };
+
+    window.closeGameSearchModal = function() {
+      document.getElementById('game-search-modal').classList.add('hidden');
+    };
+
+    window.searchCoverFromTitleInput = function() {
+      const title = document.getElementById('item-title').value.trim();
+      openGameSearchModal(title);
+    };
+
+    window.runCoverSearch = async function() {
+      const query = document.getElementById('cover-search-input').value.trim();
+      if (!query) return;
+
+      const resultsEl = document.getElementById('cover-search-results');
+      resultsEl.innerHTML = '<p class="py-4 text-center">Buscando carátulas...</p>';
+
+      const results = [];
+
+      // Buscar juegos en RAWG si hay clave
+      if (state.rawgApiKey) {
+        try {
+          const r = await fetch(`https://api.rawg.io/api/games?key=${encodeURIComponent(state.rawgApiKey)}&search=${encodeURIComponent(query)}&page_size=5`);
+          const data = await r.json();
+          (data.results || []).forEach(g => {
+            results.push({
+              type: 'Videojuego',
+              title: g.name,
+              platform: (g.platforms && g.platforms[0] && g.platforms[0].platform) ? g.platforms[0].platform.name : '',
+              genre: (g.genres && g.genres[0]) ? g.genres[0].name : '',
+              cover: g.background_image || ''
+            });
+          });
+        } catch (_) {}
+      }
+
+      // Buscar juegos en CheapShark/Steam (gratuito sin clave)
+      if (results.length === 0) {
+        try {
+          const csRes = await fetch(`https://www.cheapshark.com/api/1.0/games?title=${encodeURIComponent(query)}&limit=5`);
+          const csData = await csRes.json();
+          (csData || []).forEach(g => {
+            const cover = g.steamAppID
+              ? `https://cdn.akamai.steamstatic.com/steam/apps/${g.steamAppID}/library_600x900.jpg`
+              : (g.thumb || '');
+            results.push({
+              type: 'Videojuego',
+              title: g.external,
+              platform: '',
+              genre: '',
+              cover
+            });
+          });
+        } catch (_) {}
+      }
+
+      // Buscar también libros en Open Library
+      try {
+        const olRes = await fetch(`https://openlibrary.org/search.json?q=${encodeURIComponent(query)}&limit=3`);
+        const olData = await olRes.json();
+        (olData.docs || []).forEach(b => {
+          results.push({
+            type: 'Libro',
+            title: b.title,
+            platform: (b.author_name && b.author_name[0]) ? b.author_name[0] : '',
+            genre: (b.subject && b.subject[0]) ? b.subject[0] : '',
+            cover: b.cover_i ? `https://covers.openlibrary.org/b/id/${b.cover_i}-M.jpg` : ''
+          });
+        });
+      } catch (_) {}
+
+      if (results.length === 0) {
+        resultsEl.innerHTML = '<p class="py-4 text-center">No se encontraron resultados. Prueba con otro nombre.</p>';
+        return;
+      }
+
+      window._coverSearchCache = results;
+      resultsEl.innerHTML = results.map((item, idx) => `
+        <button type="button" onclick="selectCoverSearchResult(${idx})" class="w-full text-left p-2.5 rounded-2xl bg-card border border-warmBorder hover:border-terracotta flex items-center gap-3 transition">
+          <div class="w-12 h-16 rounded-xl bg-sand overflow-hidden shrink-0 flex items-center justify-center">
+            ${item.cover ? `<img src="${item.cover}" class="w-full h-full object-cover" />` : `<span>${item.type === 'Libro' ? '📖' : '🎮'}</span>`}
+          </div>
+          <div class="flex-1 min-w-0">
+            <span class="text-[10px] font-bold uppercase text-terracotta">${item.type}</span>
+            <p class="font-semibold text-espresso truncate">${escapeHtml(item.title)}</p>
+            <p class="text-[11px] text-taupe truncate">${escapeHtml([item.platform, item.genre].filter(Boolean).join(' · ') || 'Tocar para usar')}</p>
+          </div>
+        </button>
+      `).join('');
+    };
+
+    window.selectCoverSearchResult = async function(idx) {
+      const selected = (window._coverSearchCache || [])[idx];
+      if (!selected) return;
+
+      closeGameSearchModal();
+      document.getElementById('item-title').value = selected.title;
+      document.getElementById('item-type').value = selected.type;
+      updatePlatformPlaceholder();
+      if (selected.platform && !document.getElementById('item-platform').value) {
+        document.getElementById('item-platform').value = selected.platform;
+      }
+      if (selected.genre && !document.getElementById('item-genre').value) {
+        document.getElementById('item-genre').value = selected.genre;
+      }
+      if (selected.cover) {
+        showToast('Descargando portada...');
+        await addCoverUrlToPhotos(selected.cover);
+      }
+      showToast('Ficha y portada aplicadas');
+    };
+
+    // ==================== AJUSTES ====================
     window.saveNames = async function() {
       const myName = document.getElementById('setting-my-name').value.trim() || 'Tú';
       const partnerName = document.getElementById('setting-partner-name').value.trim() || 'Alex';
@@ -1518,6 +2318,13 @@
 
       refreshAllUI();
       showToast('Nombres guardados');
+    };
+
+    window.saveRawgKey = function() {
+      const key = document.getElementById('setting-rawg-key').value.trim();
+      state.rawgApiKey = key;
+      localStorage.setItem('mc_rawg_key', key);
+      showToast(key ? 'Clave de RAWG guardada' : 'Clave eliminada');
     };
 
     window.copyInviteCode = function() {
@@ -1559,19 +2366,23 @@
       const samples = [
         {
           title: 'Elden Ring',
+          isWishlist: false,
           type: 'Videojuego',
           platform: 'PS5',
+          genre: 'RPG',
           owner: 'both',
           condition: 'Bueno',
           barcode: '3391892018097',
-          notes: 'Edición física estándar. Una obra maestra para explorar juntos.',
+          notes: 'Edición física estándar.',
           photos: [],
           createdAt: Date.now() - 1000 * 60 * 60 * 24 * 2
         },
         {
           title: 'Sapiens: De animales a dioses',
+          isWishlist: false,
           type: 'Libro',
           platform: 'Yuval Noah Harari',
+          genre: 'Ensayo / Historia',
           owner: 'partner',
           condition: 'Bueno',
           barcode: '9788499926223',
@@ -1581,8 +2392,10 @@
         },
         {
           title: 'The Legend of Zelda: Breath of the Wild',
+          isWishlist: false,
           type: 'Videojuego',
           platform: 'Nintendo Switch',
+          genre: 'Acción / Aventura',
           owner: 'both',
           condition: 'Nuevo',
           barcode: '0045496590420',
@@ -1592,12 +2405,14 @@
         },
         {
           title: 'Nintendo Switch OLED Blanca',
+          isWishlist: false,
           type: 'Consola',
           platform: 'Nintendo',
+          genre: 'Híbrida',
           owner: 'mine',
           condition: 'Bueno',
           barcode: '',
-          notes: 'Con funda rígida de transporte y protector de pantalla.',
+          notes: 'Con funda rígida de transporte.',
           photos: [],
           createdAt: Date.now() - 1000 * 60 * 60 * 24 * 30
         }
@@ -1617,10 +2432,10 @@
 
     function escapeHtml(str) {
       return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+        .replace(/&/g, '&')
+        .replace(/</g, '<')
+        .replace(/>/g, '>')
+        .replace(/"/g, '"');
     }
 
     let toastTimer = null;
@@ -1665,6 +2480,11 @@
       renderCollectionList();
     });
 
+    document.getElementById('sort-select').addEventListener('change', (e) => {
+      state.sortBy = e.target.value;
+      renderCollectionList();
+    });
+
     window.addEventListener('DOMContentLoaded', () => {
       renderPhotoSlots();
       initCloud();
@@ -1672,3 +2492,9 @@
   </script>
 </body>
 </html>
+'''
+
+with open("index.html", "w", encoding="utf-8") as f:
+    f.write(html_code)
+
+print("index.html V2 generado correctamente")
