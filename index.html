@@ -3,14 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#F5EFE6" />
+  <meta name="theme-color" content="#A36138" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Mi Colección" />
   <title>Mi Colección — Biblioteca Compartida</title>
 
-  <!-- Manifiesto PWA embebido para instalación en pantalla de inicio -->
-  <link rel="manifest" href='data:application/manifest+json;utf8,{"name":"Mi Colección","short_name":"Mi Colección","start_url":".","display":"standalone","background_color":"#F5EFE6","theme_color":"#9E633E","description":"Nuestra colección compartida de videojuegos, consolas, libros y más."}' />
+  <!-- Manifiesto PWA y Service Worker -->
+  <link rel="manifest" href="manifest.json" />
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js');
+      });
+    }
+  </script>
 
   <!-- Tipografías editoriales cálidas -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -68,22 +75,13 @@
       -ms-overflow-style: none;
       scrollbar-width: none;
     }
-    /* Estilo del visor de cámara para códigos de barras */
     #barcode-reader video {
       border-radius: 1rem !important;
       object-fit: cover !important;
       width: 100% !important;
     }
   </style>
-<link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#A36138">
-<script>
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('sw.js');
-    });
-  }
-</script>
+</head>
 <body class="flex justify-center">
 
   <!-- Contenedor principal tipo móvil -->
@@ -95,8 +93,8 @@
         <div class="pt-1">
           <div class="flex items-center gap-2 mb-1">
             <span id="sync-indicator" class="inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-sand text-taupe border border-warmBorder">
-              <span class="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse"></span>
-              Sincronizado
+              <span class="w-1.5 h-1.5 rounded-full bg-amber-600 animate-pulse"></span>
+              Conectando...
             </span>
           </div>
           <h1 class="font-serif text-3xl font-semibold tracking-tight text-espresso leading-tight">
@@ -587,7 +585,7 @@
             </button>
           </div>
           <p id="partner-status-text" class="text-[11px] text-taupe">
-            Estado: Colección activa lista para compartir.
+            Estado: Listo para conectar con tu pareja.
           </p>
         </div>
       </div>
@@ -692,11 +690,24 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import {
       getFirestore, doc, setDoc, addDoc, updateDoc, deleteDoc,
-      collection, onSnapshot, getDocs
+      collection, onSnapshot, getDocs, getDoc
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // =========================================================================
+    // CONFIGURACIÓN DE FIREBASE (PEGA AQUÍ LOS DATOS DE TU PROYECTO DE FIREBASE)
+    // =========================================================================
+    const firebaseConfig = {
+      apiKey: "AIzaSyAj_oJyMn2wvTfBWj-lG8zm-kpRHF3AVMI",
+      authDomain: "mi-coleccion-f7c14.firebaseapp.com",
+      projectId: "mi-coleccion-f7c14",
+      storageBucket: "mi-coleccion-f7c14.firebasestorage.app",
+      messagingSenderId: "263440534767",
+      appId: "1:263440534767:web:d88cd7aaeb5e7915031f1a"
+    };
+    // =========================================================================
 
     const state = {
       user: null,
@@ -718,7 +729,6 @@
 
     let db = null;
     let auth = null;
-    const appId = typeof __app_id !== 'undefined' ? __app_id : 'mi-coleccion-pareja';
 
     function generateInviteCode() {
       const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -732,20 +742,15 @@
 
     async function initCloud() {
       try {
-        if (typeof __firebase_config === 'undefined') {
-          throw new Error('Modo local activo');
+        if (!firebaseConfig.apiKey || firebaseConfig.apiKey.startsWith('PEGA_AQUI')) {
+          throw new Error('Falta configurar firebaseConfig');
         }
-        const firebaseConfig = JSON.parse(__firebase_config);
+
         const app = initializeApp(firebaseConfig);
         auth = getAuth(app);
         db = getFirestore(app);
 
-        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          await signInWithCustomToken(auth, __initial_auth_token);
-        } else {
-          await signInAnonymously(auth);
-        }
-
+        await signInAnonymously(auth);
         state.user = auth.currentUser;
         if (!state.user) throw new Error('Sin usuario autenticado');
 
@@ -758,11 +763,17 @@
         if (urlCode) {
           await connectByInviteCode(urlCode.trim().toUpperCase(), true);
         } else if (state.collectionId) {
-          await subscribeToCollection(state.collectionId);
+          const existsSnap = await getDoc(doc(db, 'collections', state.collectionId));
+          if (existsSnap.exists()) {
+            await subscribeToCollection(state.collectionId);
+          } else {
+            await createNewSharedCollection();
+          }
         } else {
           await createNewSharedCollection();
         }
-      } catch (_) {
+      } catch (err) {
+        console.warn('Iniciando en modo local:', err.message);
         state.useCloud = false;
         updateSyncBadge(false);
         initLocalFallback();
@@ -781,7 +792,7 @@
 
     async function createNewSharedCollection() {
       const newCode = generateInviteCode();
-      const colRef = doc(collection(db, 'artifacts', appId, 'public', 'data', 'collections'));
+      const colRef = doc(collection(db, 'collections'));
       await setDoc(colRef, {
         inviteCode: newCode,
         member1Uid: state.user.uid,
@@ -802,17 +813,19 @@
       if (state.unsubscribeItems) state.unsubscribeItems();
       if (state.unsubscribeCollection) state.unsubscribeCollection();
 
-      const colDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'collections', colId);
+      const colDocRef = doc(db, 'collections', colId);
       state.unsubscribeCollection = onSnapshot(colDocRef, (snap) => {
         if (snap.exists()) {
           const data = snap.data();
           state.inviteCode = data.inviteCode || state.inviteCode;
           localStorage.setItem('mc_invite_code', state.inviteCode);
           document.getElementById('invite-code-display').textContent = state.inviteCode;
+          document.getElementById('partner-status-text').textContent =
+            `Conectado en la nube · Código activo: ${state.inviteCode}`;
         }
       }, () => {});
 
-      const itemsColRef = collection(db, 'artifacts', appId, 'public', 'data', `items_${colId}`);
+      const itemsColRef = collection(db, 'collections', colId, 'items');
       state.unsubscribeItems = onSnapshot(itemsColRef, (snapshot) => {
         const list = [];
         snapshot.forEach((docSnap) => {
@@ -832,15 +845,12 @@
       }
 
       if (!state.useCloud) {
-        state.inviteCode = cleanCode;
-        localStorage.setItem('mc_invite_code', cleanCode);
-        document.getElementById('invite-code-display').textContent = cleanCode;
-        showToast('Código guardado en modo local');
-        return true;
+        showToast('Configura primero Firebase para sincronizar entre móviles');
+        return false;
       }
 
       try {
-        const colsRef = collection(db, 'artifacts', appId, 'public', 'data', 'collections');
+        const colsRef = collection(db, 'collections');
         const snap = await getDocs(colsRef);
         let foundDoc = null;
         snap.forEach((d) => {
@@ -859,7 +869,7 @@
         localStorage.setItem('mc_collection_id', foundDoc.id);
         localStorage.setItem('mc_invite_code', cleanCode);
 
-        await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'collections', foundDoc.id), {
+        await updateDoc(doc(db, 'collections', foundDoc.id), {
           member2Uid: state.user.uid
         });
 
@@ -1120,7 +1130,7 @@
           const img = new Image();
           img.onload = () => {
             const canvas = document.createElement('canvas');
-            const MAX_DIM = 720;
+            const MAX_DIM = 600;
             let w = img.width;
             let h = img.height;
             if (w > h && w > MAX_DIM) {
@@ -1134,7 +1144,7 @@
             canvas.height = h;
             const ctx = canvas.getContext('2d');
             ctx.drawImage(img, 0, 0, w, h);
-            resolve(canvas.toDataURL('image/jpeg', 0.72));
+            resolve(canvas.toDataURL('image/jpeg', 0.65));
           };
           img.src = e.target.result;
         };
@@ -1258,7 +1268,7 @@
 
       try {
         if (state.useCloud && state.collectionId) {
-          const colPath = collection(db, 'artifacts', appId, 'public', 'data', `items_${state.collectionId}`);
+          const colPath = collection(db, 'collections', state.collectionId, 'items');
           if (editId) {
             await updateDoc(doc(colPath, editId), payload);
             showToast('Objeto actualizado');
@@ -1279,8 +1289,9 @@
           saveLocalItems();
         }
         switchTab('collection');
-      } catch (_) {
-        showToast('No se pudo guardar. Inténtalo de nuevo.');
+      } catch (err) {
+        console.error(err);
+        showToast('No se pudo guardar (revisa si las fotos pesan mucho).');
       } finally {
         btn.disabled = false;
       }
@@ -1391,7 +1402,7 @@
         closeConfirmModal();
         try {
           if (state.useCloud && state.collectionId) {
-            await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', `items_${state.collectionId}`, itemId));
+            await deleteDoc(doc(db, 'collections', state.collectionId, 'items', itemId));
           } else {
             state.items = state.items.filter(i => i.id !== itemId);
             saveLocalItems();
@@ -1593,7 +1604,7 @@
       ];
 
       if (state.useCloud && state.collectionId) {
-        const colPath = collection(db, 'artifacts', appId, 'public', 'data', `items_${state.collectionId}`);
+        const colPath = collection(db, 'collections', state.collectionId, 'items');
         for (const s of samples) {
           await addDoc(colPath, s);
         }
