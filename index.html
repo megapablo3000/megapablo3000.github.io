@@ -1,0 +1,1663 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#F5EFE6" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Mi Colección" />
+  <title>Mi Colección — Biblioteca Compartida</title>
+
+  <!-- Manifiesto PWA embebido para instalación en pantalla de inicio -->
+  <link rel="manifest" href='data:application/manifest+json;utf8,{"name":"Mi Colección","short_name":"Mi Colección","start_url":".","display":"standalone","background_color":"#F5EFE6","theme_color":"#9E633E","description":"Nuestra colección compartida de videojuegos, consolas, libros y más."}' />
+
+  <!-- Tipografías editoriales cálidas -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: '#F5EFE6',
+            sand: '#EDE4D7',
+            card: '#FAF6F0',
+            terracotta: '#9E633E',
+            terracottaDark: '#865130',
+            espresso: '#2B2118',
+            taupe: '#7A6A58',
+            warmBorder: '#DFD4C5',
+          },
+          fontFamily: {
+            serif: ['Fraunces', 'Georgia', 'serif'],
+            sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'],
+          },
+          boxShadow: {
+            warm: '0 6px 24px -6px rgba(43, 33, 24, 0.08)',
+            nav: '0 -4px 24px rgba(43, 33, 24, 0.07)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Librería de escaneo de códigos de barras por cámara -->
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+
+  <style>
+    body {
+      background-color: #EBE3D7;
+      color: #2B2118;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: contain;
+    }
+    .app-shell {
+      background-color: #F5EFE6;
+      min-height: 100dvh;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* Estilo del visor de cámara para códigos de barras */
+    #barcode-reader video {
+      border-radius: 1rem !important;
+      object-fit: cover !important;
+      width: 100% !important;
+    }
+  </style>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#A36138">
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('sw.js');
+    });
+  }
+</script>
+<body class="flex justify-center">
+
+  <!-- Contenedor principal tipo móvil -->
+  <div id="app" class="app-shell w-full max-w-md relative pb-28 shadow-2xl overflow-x-hidden">
+
+    <!-- ==================== PANTALLA 1: COLECCIÓN (INICIO) ==================== -->
+    <section id="view-collection" class="px-5 pt-6 space-y-5">
+      <header class="flex items-start justify-between gap-2">
+        <div class="pt-1">
+          <div class="flex items-center gap-2 mb-1">
+            <span id="sync-indicator" class="inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-sand text-taupe border border-warmBorder">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse"></span>
+              Sincronizado
+            </span>
+          </div>
+          <h1 class="font-serif text-3xl font-semibold tracking-tight text-espresso leading-tight">
+            Mi colección
+          </h1>
+          <p id="collection-summary" class="text-sm font-medium text-espresso/90 mt-1">
+            Cargando objetos...
+          </p>
+          <p id="collection-breakdown" class="text-xs text-taupe mt-0.5">
+            0 videojuegos · 0 libros · 0 consolas · 0 otros
+          </p>
+        </div>
+
+        <!-- Ilustración SVG editorial: gatito durmiendo sobre libros -->
+        <div class="w-28 h-24 shrink-0 select-none" aria-hidden="true">
+          <svg viewBox="0 0 140 115" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
+            <path d="M106 72C112 52 124 38 134 32C127 46 118 60 108 74" fill="#8C9476" opacity="0.85"/>
+            <ellipse cx="122" cy="40" rx="5" ry="11" transform="rotate(35 122 40)" fill="#7A8463"/>
+            <ellipse cx="127" cy="54" rx="4.5" ry="10" transform="rotate(52 127 54)" fill="#969E80"/>
+            <ellipse cx="114" cy="31" rx="4" ry="9" transform="rotate(18 114 31)" fill="#969E80"/>
+            <rect x="18" y="96" width="102" height="12" rx="4" fill="#8F5736"/>
+            <rect x="22" y="98" width="94" height="8" rx="2" fill="#FAF6F0" opacity="0.25"/>
+            <rect x="24" y="84" width="92" height="12" rx="4" fill="#B57B52"/>
+            <rect x="28" y="86" width="84" height="7" rx="2" fill="#F5EFE6" opacity="0.65"/>
+            <rect x="20" y="72" width="96" height="12" rx="4" fill="#6F785B"/>
+            <rect x="25" y="74" width="86" height="7" rx="2" fill="#FAF6F0" opacity="0.35"/>
+            <path d="M40 72C40 53 56 44 74 44C91 44 103 54 103 68C103 71 100 72 96 72H40Z" fill="#FAF6F0"/>
+            <path d="M58 45C66 43 78 44 85 49C81 58 68 60 58 55C55 52 56 47 58 45Z" fill="#5A4232"/>
+            <path d="M98 69C108 69 113 62 109 56C106 52 100 55 101 60" stroke="#5A4232" stroke-width="6" stroke-linecap="round"/>
+            <circle cx="48" cy="58" r="14" fill="#FAF6F0"/>
+            <path d="M35 55C35 47 41 44 47 45C46 51 41 55 35 55Z" fill="#5A4232"/>
+            <path d="M61 55C61 47 55 44 49 45C50 51 55 55 61 55Z" fill="#5A4232"/>
+            <path d="M36 49L34 37L44 44Z" fill="#5A4232"/>
+            <path d="M60 49L62 37L52 44Z" fill="#5A4232"/>
+            <path d="M40 58C41.5 60 44 60 45.5 58" stroke="#2B2118" stroke-width="1.6" stroke-linecap="round"/>
+            <path d="M50.5 58C52 60 54.5 60 56 58" stroke="#2B2118" stroke-width="1.6" stroke-linecap="round"/>
+            <circle cx="48" cy="61.5" r="1.5" fill="#C97B63"/>
+          </svg>
+        </div>
+      </header>
+
+      <!-- Buscador por nombre, plataforma o código de barras -->
+      <div class="relative">
+        <svg class="w-4 h-4 text-taupe absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="m20 20-3.5-3.5"/>
+        </svg>
+        <input
+          id="search-input"
+          type="search"
+          placeholder="Buscar por nombre, plataforma o código..."
+          class="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-sand/85 border border-warmBorder/80 text-sm text-espresso placeholder:text-taupe focus:outline-none focus:ring-2 focus:ring-terracotta/40 focus:bg-card transition"
+        />
+      </div>
+
+      <!-- Filtros por tipo -->
+      <div id="category-pills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+        <button data-cat="Todos" class="cat-pill active shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-terracotta text-white shadow-sm transition">
+          Todos
+        </button>
+        <button data-cat="Videojuego" class="cat-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium bg-sand text-espresso border border-warmBorder/70 hover:bg-card transition">
+          🎮 Videojuegos
+        </button>
+        <button data-cat="Consola" class="cat-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium bg-sand text-espresso border border-warmBorder/70 hover:bg-card transition">
+          🕹️ Consolas
+        </button>
+        <button data-cat="Libro" class="cat-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium bg-sand text-espresso border border-warmBorder/70 hover:bg-card transition">
+          📖 Libros
+        </button>
+        <button data-cat="Otro" class="cat-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium bg-sand text-espresso border border-warmBorder/70 hover:bg-card transition">
+          📦 Otros
+        </button>
+      </div>
+
+      <!-- Filtros secundarios: Plataforma y Propietario -->
+      <div class="grid grid-cols-2 gap-2.5">
+        <div class="relative">
+          <select id="filter-platform" class="w-full appearance-none bg-sand/85 border border-warmBorder/80 rounded-xl px-3 py-2 pr-7 text-xs font-medium text-espresso focus:outline-none focus:ring-2 focus:ring-terracotta/40">
+            <option value="ALL">Todas las plataformas</option>
+          </select>
+          <svg class="w-3.5 h-3.5 text-taupe absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/></svg>
+        </div>
+
+        <div class="relative">
+          <select id="filter-owner" class="w-full appearance-none bg-sand/85 border border-warmBorder/80 rounded-xl px-3 py-2 pr-7 text-xs font-medium text-espresso focus:outline-none focus:ring-2 focus:ring-terracotta/40">
+            <option value="ALL">Todos los propietarios</option>
+            <option value="mine">Solo mío</option>
+            <option value="partner">De mi pareja</option>
+            <option value="both">De los dos</option>
+          </select>
+          <svg class="w-3.5 h-3.5 text-taupe absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/></svg>
+        </div>
+      </div>
+
+      <!-- Encabezado de lista -->
+      <div class="flex items-center justify-between pt-1">
+        <h2 class="font-serif text-lg font-semibold text-espresso">Lo más reciente</h2>
+        <span id="filtered-count" class="text-xs text-taupe font-medium"></span>
+      </div>
+
+      <!-- Lista de tarjetas -->
+      <div id="items-list" class="space-y-3 pb-4"></div>
+
+      <!-- Estado vacío -->
+      <div id="empty-state" class="hidden bg-card border border-warmBorder rounded-3xl p-6 text-center space-y-3 shadow-warm">
+        <div class="w-12 h-12 rounded-2xl bg-sand mx-auto flex items-center justify-center text-terracotta text-xl">
+          ✨
+        </div>
+        <h3 class="font-serif text-lg font-semibold text-espresso">Vuestra estantería está vacía</h3>
+        <p class="text-xs text-taupe leading-relaxed max-w-xs mx-auto">
+          Empezad añadiendo vuestro primer videojuego, consola o libro con el botón <strong>+</strong> o cargad unos ejemplos para probar.
+        </p>
+        <div class="pt-2 flex flex-col sm:flex-row gap-2 justify-center">
+          <button onclick="openNewItemForm()" class="px-4 py-2.5 rounded-xl bg-terracotta text-white text-xs font-semibold shadow-sm hover:bg-terracottaDark transition">
+            + Añadir primer objeto
+          </button>
+          <button onclick="seedSampleData()" class="px-4 py-2.5 rounded-xl bg-sand text-espresso text-xs font-semibold border border-warmBorder hover:bg-warmBorder/50 transition">
+            Cargar 4 ejemplos
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PANTALLA 2: AÑADIR / EDITAR OBJETO ==================== -->
+    <section id="view-add" class="hidden px-5 pt-6 space-y-5">
+      <header class="flex items-start justify-between gap-2">
+        <div>
+          <button id="cancel-edit-btn" onclick="cancelEdit()" class="hidden text-xs font-semibold text-terracotta mb-1 inline-flex items-center gap-1">
+            ← Cancelar edición
+          </button>
+          <h1 id="form-heading" class="font-serif text-3xl font-semibold text-espresso leading-tight">
+            Añadir un objeto
+          </h1>
+          <p class="text-sm text-espresso/85 mt-1">Amplía vuestra colección</p>
+          <p class="text-xs text-taupe">Videojuegos, consolas, libros y mucho más.</p>
+        </div>
+
+        <div class="w-24 h-20 shrink-0" aria-hidden="true">
+          <svg viewBox="0 0 140 115" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
+            <rect x="20" y="92" width="98" height="12" rx="4" fill="#8F5736"/>
+            <rect x="24" y="80" width="90" height="12" rx="4" fill="#B57B52"/>
+            <path d="M42 80C42 62 56 54 73 54C89 54 100 63 100 76C100 79 97 80 93 80H42Z" fill="#FAF6F0"/>
+            <circle cx="50" cy="66" r="13" fill="#FAF6F0"/>
+            <path d="M39 58L37 46L46 53Z" fill="#5A4232"/>
+            <path d="M61 58L63 46L54 53Z" fill="#5A4232"/>
+            <path d="M43 66C44.5 68 46.5 68 48 66" stroke="#2B2118" stroke-width="1.6" stroke-linecap="round"/>
+            <path d="M52 66C53.5 68 55.5 68 57 66" stroke="#2B2118" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+        </div>
+      </header>
+
+      <!-- Tarjeta Escáner de Código de Barras -->
+      <div class="bg-card border border-warmBorder rounded-3xl p-4 shadow-warm flex items-center justify-between gap-3">
+        <div class="space-y-2 flex-1">
+          <h2 class="font-serif text-base font-semibold text-espresso leading-snug">
+            Escanear código de barras
+          </h2>
+          <p class="text-xs text-taupe leading-relaxed">
+            Escanea la caja del juego o libro para rellenar sus datos automáticamente.
+          </p>
+          <button type="button" onclick="openScannerModal()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-terracotta text-white text-xs font-semibold shadow-sm hover:bg-terracottaDark active:scale-[0.98] transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" d="M3 7V5a2 2 0 0 1 2-2h2m10 0h2a2 2 0 0 1 2 2v2m0 10v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8m4-8v8m4-8v8m3-8v8"/>
+            </svg>
+            Escanear código
+          </button>
+        </div>
+        <div class="w-24 h-24 rounded-2xl bg-sand border border-warmBorder/80 flex items-center justify-center shrink-0 relative overflow-hidden">
+          <div class="w-12 h-16 rounded-md bg-terracotta/90 shadow-inner flex items-center justify-center">
+            <div class="bg-cream px-1.5 py-2 rounded-sm flex gap-[2px]">
+              <span class="w-[2px] h-5 bg-espresso"></span>
+              <span class="w-[1px] h-5 bg-espresso"></span>
+              <span class="w-[3px] h-5 bg-espresso"></span>
+              <span class="w-[1px] h-5 bg-espresso"></span>
+              <span class="w-[2px] h-5 bg-espresso"></span>
+            </div>
+          </div>
+          <span class="absolute top-2.5 left-2.5 w-3 h-3 border-t-2 border-l-2 border-terracotta"></span>
+          <span class="absolute top-2.5 right-2.5 w-3 h-3 border-t-2 border-r-2 border-terracotta"></span>
+          <span class="absolute bottom-2.5 left-2.5 w-3 h-3 border-b-2 border-l-2 border-terracotta"></span>
+          <span class="absolute bottom-2.5 right-2.5 w-3 h-3 border-b-2 border-r-2 border-terracotta"></span>
+        </div>
+      </div>
+
+      <!-- Sección de Fotos (hasta 3) -->
+      <div class="space-y-2.5">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="font-serif text-base font-semibold text-espresso">Añadir fotos</h2>
+            <p class="text-xs text-taupe">Hasta 3 fotos desde cámara o galería.</p>
+          </div>
+          <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sand border border-warmBorder text-xs font-semibold text-espresso hover:bg-card transition">
+            <svg class="w-3.5 h-3.5 text-terracotta" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/>
+            </svg>
+            Seleccionar fotos
+            <input id="photo-input" type="file" accept="image/*" multiple class="hidden" onchange="handlePhotoUpload(event)" />
+          </label>
+        </div>
+
+        <div id="photo-slots" class="grid grid-cols-3 gap-2.5"></div>
+      </div>
+
+      <!-- Formulario de información del objeto -->
+      <form id="item-form" onsubmit="saveItem(event)" class="space-y-4">
+        <input type="hidden" id="edit-item-id" value="" />
+
+        <div class="bg-card border border-warmBorder rounded-3xl p-4 space-y-4 shadow-warm">
+          <h2 class="font-serif text-base font-semibold text-espresso">Información del objeto</h2>
+
+          <!-- Título (obligatorio) -->
+          <div>
+            <label for="item-title" class="block text-xs font-semibold text-espresso mb-1">
+              Título <span class="text-terracotta">*</span>
+            </label>
+            <input
+              id="item-title"
+              type="text"
+              required
+              placeholder="Ej. Elden Ring, Nintendo Switch, Sapiens..."
+              class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-warmBorder text-sm text-espresso placeholder:text-taupe/70 focus:outline-none focus:ring-2 focus:ring-terracotta/40"
+            />
+          </div>
+
+          <!-- Tipo de objeto -->
+          <div>
+            <label for="item-type" class="block text-xs font-semibold text-espresso mb-1">
+              Tipo de objeto <span class="text-terracotta">*</span>
+            </label>
+            <select
+              id="item-type"
+              onchange="updatePlatformPlaceholder()"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-warmBorder text-sm text-espresso focus:outline-none focus:ring-2 focus:ring-terracotta/40"
+            >
+              <option value="Videojuego">🎮 Videojuego</option>
+              <option value="Consola">🕹️ Consola</option>
+              <option value="Libro">📖 Libro</option>
+              <option value="Otro">📦 Otro</option>
+            </select>
+          </div>
+
+          <!-- Plataforma / Autor + Propietario -->
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label id="platform-label" for="item-platform" class="block text-xs font-semibold text-espresso mb-1">
+                Plataforma
+              </label>
+              <input
+                id="item-platform"
+                type="text"
+                list="platform-suggestions"
+                placeholder="PS5, Switch..."
+                class="w-full px-3 py-2.5 rounded-xl bg-cream border border-warmBorder text-sm text-espresso placeholder:text-taupe/70 focus:outline-none focus:ring-2 focus:ring-terracotta/40"
+              />
+              <datalist id="platform-suggestions">
+                <option value="PS5"></option>
+                <option value="PS4"></option>
+                <option value="Nintendo Switch"></option>
+                <option value="Xbox Series X"></option>
+                <option value="PC"></option>
+                <option value="Nintendo 3DS"></option>
+                <option value="Game Boy"></option>
+              </datalist>
+            </div>
+
+            <div>
+              <label for="item-owner" class="block text-xs font-semibold text-espresso mb-1">
+                Propietario
+              </label>
+              <select
+                id="item-owner"
+                class="w-full px-3 py-2.5 rounded-xl bg-cream border border-warmBorder text-sm text-espresso focus:outline-none focus:ring-2 focus:ring-terracotta/40"
+              >
+                <option value="both">Tú y tu pareja</option>
+                <option value="mine">Tuyo</option>
+                <option value="partner">De tu pareja</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Estado + Código de barras -->
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="item-condition" class="block text-xs font-semibold text-espresso mb-1">
+                Estado
+              </label>
+              <select
+                id="item-condition"
+                class="w-full px-3 py-2.5 rounded-xl bg-cream border border-warmBorder text-sm text-espresso focus:outline-none focus:ring-2 focus:ring-terracotta/40"
+              >
+                <option value="Nuevo">✨ Nuevo</option>
+                <option value="Bueno" selected>👍 Bueno</option>
+                <option value="Usado">🕰️ Usado</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="item-barcode" class="block text-xs font-semibold text-espresso mb-1">
+                Código de barras
+              </label>
+              <div class="relative">
+                <input
+                  id="item-barcode"
+                  type="text"
+                  inputmode="numeric"
+                  placeholder="EAN / ISBN"
+                  class="w-full px-3 py-2.5 pr-8 rounded-xl bg-cream border border-warmBorder text-sm text-espresso placeholder:text-taupe/70 focus:outline-none focus:ring-2 focus:ring-terracotta/40"
+                />
+                <button type="button" onclick="lookupManualBarcode()" title="Buscar datos de este código" class="absolute right-2 top-1/2 -translate-y-1/2 text-terracotta hover:text-terracottaDark p-1">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="m20 20-3.5-3.5"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Notas opcionales -->
+          <div>
+            <div class="flex justify-between items-center mb-1">
+              <label for="item-notes" class="text-xs font-semibold text-espresso">
+                Notas (opcional)
+              </label>
+              <span id="notes-counter" class="text-[11px] text-taupe">0/500</span>
+            </div>
+            <textarea
+              id="item-notes"
+              rows="3"
+              maxlength="500"
+              oninput="document.getElementById('notes-counter').textContent = this.value.length + '/500'"
+              placeholder="Edición especial, comprado en oferta, dedicatoria..."
+              class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-warmBorder text-sm text-espresso placeholder:text-taupe/70 focus:outline-none focus:ring-2 focus:ring-terracotta/40 resize-none"
+            ></textarea>
+          </div>
+        </div>
+
+        <!-- Botón principal guardar -->
+        <button
+          type="submit"
+          id="submit-item-btn"
+          class="w-full py-3.5 rounded-2xl bg-terracotta text-white font-semibold text-sm shadow-warm hover:bg-terracottaDark active:scale-[0.99] transition flex items-center justify-center gap-2"
+        >
+          <span class="w-5 h-5 rounded-full border border-white/70 flex items-center justify-center text-xs">+</span>
+          <span id="submit-btn-text">Guardar en mi colección</span>
+        </button>
+      </form>
+    </section>
+
+    <!-- ==================== PANTALLA 3: DETALLE DEL OBJETO ==================== -->
+    <section id="view-detail" class="hidden px-5 pt-6 space-y-5">
+      <div class="flex items-center justify-between">
+        <button onclick="switchTab('collection')" class="inline-flex items-center gap-1.5 text-sm font-semibold text-terracotta hover:text-terracottaDark transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+          Mi colección
+        </button>
+
+        <div class="flex items-center gap-2">
+          <button id="detail-edit-btn" class="px-3.5 py-1.5 rounded-xl bg-sand border border-warmBorder text-xs font-semibold text-espresso hover:bg-card transition">
+            Editar
+          </button>
+          <button id="detail-delete-btn" class="px-3.5 py-1.5 rounded-xl bg-red-50 border border-red-200 text-xs font-semibold text-red-700 hover:bg-red-100 transition">
+            Borrar
+          </button>
+        </div>
+      </div>
+
+      <div id="detail-content" class="space-y-5 pb-6"></div>
+    </section>
+
+    <!-- ==================== PANTALLA 4: AJUSTES Y PAREJA ==================== -->
+    <section id="view-settings" class="hidden px-5 pt-6 space-y-5">
+      <header class="flex items-start justify-between gap-2">
+        <div>
+          <h1 class="font-serif text-3xl font-semibold text-espresso leading-tight">Ajustes</h1>
+          <p class="text-sm text-espresso/85 mt-1">Tu espacio, más especial juntos.</p>
+        </div>
+        <div class="w-24 h-20 shrink-0" aria-hidden="true">
+          <svg viewBox="0 0 140 115" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
+            <rect x="18" y="96" width="102" height="12" rx="4" fill="#8F5736"/>
+            <rect x="24" y="84" width="92" height="12" rx="4" fill="#B57B52"/>
+            <rect x="20" y="72" width="96" height="12" rx="4" fill="#6F785B"/>
+            <path d="M40 72C40 53 56 44 74 44C91 44 103 54 103 68C103 71 100 72 96 72H40Z" fill="#FAF6F0"/>
+            <circle cx="48" cy="58" r="14" fill="#FAF6F0"/>
+            <path d="M36 49L34 37L44 44Z" fill="#5A4232"/>
+            <path d="M60 49L62 37L52 44Z" fill="#5A4232"/>
+            <path d="M40 58C41.5 60 44 60 45.5 58" stroke="#2B2118" stroke-width="1.6" stroke-linecap="round"/>
+            <path d="M50.5 58C52 60 54.5 60 56 58" stroke="#2B2118" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+        </div>
+      </header>
+
+      <!-- Tarjeta Perfil y Nombres -->
+      <div class="bg-card border border-warmBorder rounded-3xl p-4 space-y-3.5 shadow-warm">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-full bg-terracotta/15 border border-terracotta/30 flex items-center justify-center font-serif text-lg font-bold text-terracotta" id="avatar-initials">
+            TÚ
+          </div>
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-taupe">Vuestros nombres</p>
+            <p class="text-xs text-taupe">Se mostrarán en las etiquetas de propietario</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 pt-1">
+          <div>
+            <label for="setting-my-name" class="block text-xs font-semibold text-espresso mb-1">Tu nombre</label>
+            <input
+              id="setting-my-name"
+              type="text"
+              placeholder="Ej. Tú / Laura"
+              class="w-full px-3 py-2 rounded-xl bg-cream border border-warmBorder text-sm text-espresso focus:outline-none focus:ring-2 focus:ring-terracotta/40"
+            />
+          </div>
+          <div>
+            <label for="setting-partner-name" class="block text-xs font-semibold text-espresso mb-1">Tu pareja</label>
+            <input
+              id="setting-partner-name"
+              type="text"
+              placeholder="Ej. Alex"
+              class="w-full px-3 py-2 rounded-xl bg-cream border border-warmBorder text-sm text-espresso focus:outline-none focus:ring-2 focus:ring-terracotta/40"
+            />
+          </div>
+        </div>
+
+        <button onclick="saveNames()" class="w-full py-2.5 rounded-xl bg-sand border border-warmBorder text-xs font-semibold text-espresso hover:bg-warmBorder/50 transition">
+          Guardar nombres
+        </button>
+      </div>
+
+      <!-- Tarjeta Invita a tu pareja -->
+      <div class="bg-sand/90 border border-warmBorder rounded-3xl p-4 shadow-warm space-y-4 relative overflow-hidden">
+        <div class="flex items-center justify-between gap-2">
+          <div class="space-y-1 flex-1">
+            <h2 class="font-serif text-xl font-semibold text-espresso">Invita a tu pareja</h2>
+            <p class="text-xs text-taupe leading-relaxed">
+              Compartid vuestros juegos, libros y consolas en tiempo real con un solo código.
+            </p>
+          </div>
+
+          <div class="w-24 h-24 shrink-0" aria-hidden="true">
+            <svg viewBox="0 0 130 120" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
+              <path d="M65 24C65 24 58 17 53 21C49 24 52 30 65 38C78 30 81 24 77 21C72 17 65 24 65 24Z" fill="#9E633E"/>
+              <rect x="14" y="102" width="102" height="11" rx="4" fill="#8F5736"/>
+              <rect x="20" y="91" width="90" height="11" rx="4" fill="#6F785B"/>
+              <path d="M26 91C26 68 36 56 49 56C61 56 66 68 66 91H26Z" fill="#5A4232"/>
+              <circle cx="46" cy="54" r="14" fill="#5A4232"/>
+              <path d="M34 45L33 33L42 41Z" fill="#5A4232"/>
+              <path d="M58 45L59 33L50 41Z" fill="#5A4232"/>
+              <path d="M39 54C40.5 56 42.5 56 44 54" stroke="#FAF6F0" stroke-width="1.5" stroke-linecap="round"/>
+              <path d="M48 54C49.5 56 51.5 56 53 54" stroke="#FAF6F0" stroke-width="1.5" stroke-linecap="round"/>
+              <path d="M62 91C62 68 68 56 81 56C94 56 104 68 104 91H62Z" fill="#E8C9A6"/>
+              <circle cx="82" cy="54" r="14" fill="#E8C9A6"/>
+              <path d="M70 45L69 33L78 41Z" fill="#C89B6E"/>
+              <path d="M94 45L95 33L86 41Z" fill="#C89B6E"/>
+              <path d="M75 54C76.5 56 78.5 56 80 54" stroke="#2B2118" stroke-width="1.5" stroke-linecap="round"/>
+              <path d="M84 54C85.5 56 87.5 56 89 54" stroke="#2B2118" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <div class="flex-1 bg-card border border-warmBorder rounded-2xl py-2.5 px-4 text-center font-mono text-lg font-bold tracking-[0.2em] text-espresso select-all" id="invite-code-display">
+            ---- ----
+          </div>
+          <button onclick="copyInviteCode()" title="Copiar código" class="p-3 rounded-2xl bg-card border border-warmBorder text-espresso hover:bg-cream active:scale-95 transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+            </svg>
+          </button>
+        </div>
+
+        <button onclick="shareInviteCode()" class="w-full py-3 rounded-2xl bg-terracotta text-white text-xs font-semibold shadow-sm hover:bg-terracottaDark active:scale-[0.99] transition flex items-center justify-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8m-4-6-4-4-4 4m4-4v13"/>
+          </svg>
+          Compartir código por WhatsApp / Enlace
+        </button>
+
+        <div class="pt-3 border-t border-warmBorder space-y-2">
+          <p class="text-xs font-semibold text-espresso">¿Te ha pasado un código tu pareja?</p>
+          <div class="flex gap-2">
+            <input
+              id="join-code-input"
+              type="text"
+              maxlength="9"
+              placeholder="Ej. 7K3F-Q9HZ"
+              class="flex-1 px-3.5 py-2.5 rounded-xl bg-card border border-warmBorder text-sm font-mono uppercase tracking-wider text-espresso placeholder:font-sans placeholder:normal-case placeholder:tracking-normal focus:outline-none focus:ring-2 focus:ring-terracotta/40"
+            />
+            <button onclick="joinPartnerCollection()" class="px-4 py-2.5 rounded-xl bg-espresso text-cream text-xs font-semibold hover:opacity-90 transition">
+              Unirse
+            </button>
+          </div>
+          <p id="partner-status-text" class="text-[11px] text-taupe">
+            Estado: Colección activa lista para compartir.
+          </p>
+        </div>
+      </div>
+
+      <!-- Guía rápida de instalación en móvil -->
+      <div class="bg-card border border-warmBorder rounded-3xl p-4 space-y-2.5 shadow-warm">
+        <h3 class="font-serif text-base font-semibold text-espresso flex items-center gap-2">
+          📲 Instalar como App en el móvil
+        </h3>
+        <ul class="text-xs text-taupe space-y-1.5 leading-relaxed">
+          <li><strong class="text-espresso">Android (Chrome):</strong> Toca los 3 puntos arriba a la derecha (⋮) → <em>"Añadir a pantalla de inicio"</em>.</li>
+          <li><strong class="text-espresso">iPhone (Safari):</strong> Toca el botón Compartir abajo (□↑) → <em>"Añadir a pantalla de inicio"</em>.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ==================== BARRA DE NAVEGACIÓN INFERIOR ==================== -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-card/95 backdrop-blur-md border-t border-warmBorder shadow-nav px-6 py-2.5 flex items-center justify-around z-30">
+      <button onclick="switchTab('collection')" id="nav-collection" class="nav-btn flex flex-col items-center gap-1 px-4 py-1 rounded-2xl text-terracotta font-semibold transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/>
+        </svg>
+        <span class="text-[11px]">Colección</span>
+      </button>
+
+      <button onclick="openNewItemForm()" id="nav-add" class="nav-btn flex flex-col items-center gap-1 px-4 py-1 rounded-2xl text-taupe hover:text-espresso transition">
+        <div class="w-7 h-7 rounded-full bg-terracotta text-white flex items-center justify-center shadow-sm -mt-1">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" d="M12 5v14M5 12h14"/>
+          </svg>
+        </div>
+        <span class="text-[11px] font-medium">Añadir</span>
+      </button>
+
+      <button onclick="switchTab('settings')" id="nav-settings" class="nav-btn flex flex-col items-center gap-1 px-4 py-1 rounded-2xl text-taupe hover:text-espresso transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+        </svg>
+        <span class="text-[11px] font-medium">Ajustes</span>
+      </button>
+    </nav>
+
+    <!-- ==================== MODAL ESCÁNER DE CÓDIGO DE BARRAS ==================== -->
+    <div id="scanner-modal" class="hidden fixed inset-0 z-50 bg-espresso/70 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="bg-cream border border-warmBorder rounded-3xl w-full max-w-sm p-5 space-y-4 shadow-2xl">
+        <div class="flex items-center justify-between">
+          <h3 class="font-serif text-lg font-semibold text-espresso">Escanear código</h3>
+          <button onclick="closeScannerModal()" class="w-8 h-8 rounded-full bg-sand text-espresso flex items-center justify-center font-bold">
+            ×
+          </button>
+        </div>
+
+        <p class="text-xs text-taupe">
+          Apunta la cámara al código de barras de la caja del juego o del libro.
+        </p>
+
+        <div id="barcode-reader" class="w-full min-h-[220px] bg-espresso/10 rounded-2xl overflow-hidden flex items-center justify-center text-xs text-taupe">
+          Iniciando cámara...
+        </div>
+
+        <div class="pt-2 border-t border-warmBorder space-y-2">
+          <label class="block text-xs font-semibold text-espresso">O escribe el número del código:</label>
+          <div class="flex gap-2">
+            <input id="manual-scan-input" type="text" inputmode="numeric" placeholder="Ej. 5051893244550" class="flex-1 px-3 py-2 rounded-xl bg-card border border-warmBorder text-sm text-espresso" />
+            <button onclick="applyManualScan()" class="px-4 py-2 rounded-xl bg-terracotta text-white text-xs font-semibold">
+              Buscar
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL CONFIRMACIÓN BORRADO ==================== -->
+    <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-espresso/60 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="bg-card border border-warmBorder rounded-3xl w-full max-w-xs p-5 space-y-4 shadow-2xl text-center">
+        <h3 class="font-serif text-lg font-semibold text-espresso">¿Eliminar este objeto?</h3>
+        <p class="text-xs text-taupe">Se borrará de la colección compartida para los dos.</p>
+        <div class="grid grid-cols-2 gap-2.5 pt-1">
+          <button onclick="closeConfirmModal()" class="py-2.5 rounded-xl bg-sand text-espresso text-xs font-semibold">
+            Cancelar
+          </button>
+          <button id="confirm-delete-action" class="py-2.5 rounded-xl bg-red-600 text-white text-xs font-semibold">
+            Sí, borrar
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== VISOR DE FOTO AMPLIADA ==================== -->
+    <div id="lightbox-modal" onclick="this.classList.add('hidden')" class="hidden fixed inset-0 z-50 bg-espresso/90 flex items-center justify-center p-4">
+      <img id="lightbox-img" src="" alt="Vista ampliada" class="max-w-full max-h-[85vh] rounded-2xl shadow-2xl object-contain" />
+    </div>
+
+    <!-- ==================== NOTIFICACIÓN TOAST ==================== -->
+    <div id="toast" class="pointer-events-none fixed top-5 left-1/2 -translate-x-1/2 z-50 opacity-0 transition-all duration-300 translate-y-[-10px]">
+      <div id="toast-msg" class="bg-espresso text-cream text-xs font-medium px-4 py-2.5 rounded-full shadow-lg whitespace-nowrap">
+        Guardado
+      </div>
+    </div>
+
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore, doc, setDoc, addDoc, updateDoc, deleteDoc,
+      collection, onSnapshot, getDocs
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const state = {
+      user: null,
+      collectionId: localStorage.getItem('mc_collection_id') || null,
+      inviteCode: localStorage.getItem('mc_invite_code') || '',
+      myName: localStorage.getItem('mc_my_name') || 'Tú',
+      partnerName: localStorage.getItem('mc_partner_name') || 'Alex',
+      items: [],
+      selectedCategory: 'Todos',
+      searchQuery: '',
+      selectedPlatform: 'ALL',
+      selectedOwner: 'ALL',
+      currentPhotos: [],
+      activeDetailId: null,
+      unsubscribeItems: null,
+      unsubscribeCollection: null,
+      useCloud: false
+    };
+
+    let db = null;
+    let auth = null;
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'mi-coleccion-pareja';
+
+    function generateInviteCode() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let part1 = '', part2 = '';
+      for (let i = 0; i < 4; i++) {
+        part1 += chars.charAt(Math.floor(Math.random() * chars.length));
+        part2 += chars.charAt(Math.floor(Math.random() * chars.length));
+      }
+      return `${part1}-${part2}`;
+    }
+
+    async function initCloud() {
+      try {
+        if (typeof __firebase_config === 'undefined') {
+          throw new Error('Modo local activo');
+        }
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        state.user = auth.currentUser;
+        if (!state.user) throw new Error('Sin usuario autenticado');
+
+        state.useCloud = true;
+        updateSyncBadge(true);
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const urlCode = urlParams.get('code');
+
+        if (urlCode) {
+          await connectByInviteCode(urlCode.trim().toUpperCase(), true);
+        } else if (state.collectionId) {
+          await subscribeToCollection(state.collectionId);
+        } else {
+          await createNewSharedCollection();
+        }
+      } catch (_) {
+        state.useCloud = false;
+        updateSyncBadge(false);
+        initLocalFallback();
+      }
+    }
+
+    function updateSyncBadge(online) {
+      const el = document.getElementById('sync-indicator');
+      if (!el) return;
+      if (online) {
+        el.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse"></span> En vivo`;
+      } else {
+        el.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-600"></span> Local`;
+      }
+    }
+
+    async function createNewSharedCollection() {
+      const newCode = generateInviteCode();
+      const colRef = doc(collection(db, 'artifacts', appId, 'public', 'data', 'collections'));
+      await setDoc(colRef, {
+        inviteCode: newCode,
+        member1Uid: state.user.uid,
+        member1Name: state.myName,
+        member2Name: state.partnerName,
+        createdAt: Date.now()
+      });
+
+      state.collectionId = colRef.id;
+      state.inviteCode = newCode;
+      localStorage.setItem('mc_collection_id', colRef.id);
+      localStorage.setItem('mc_invite_code', newCode);
+
+      await subscribeToCollection(colRef.id);
+    }
+
+    async function subscribeToCollection(colId) {
+      if (state.unsubscribeItems) state.unsubscribeItems();
+      if (state.unsubscribeCollection) state.unsubscribeCollection();
+
+      const colDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'collections', colId);
+      state.unsubscribeCollection = onSnapshot(colDocRef, (snap) => {
+        if (snap.exists()) {
+          const data = snap.data();
+          state.inviteCode = data.inviteCode || state.inviteCode;
+          localStorage.setItem('mc_invite_code', state.inviteCode);
+          document.getElementById('invite-code-display').textContent = state.inviteCode;
+        }
+      }, () => {});
+
+      const itemsColRef = collection(db, 'artifacts', appId, 'public', 'data', `items_${colId}`);
+      state.unsubscribeItems = onSnapshot(itemsColRef, (snapshot) => {
+        const list = [];
+        snapshot.forEach((docSnap) => {
+          list.push({ id: docSnap.id, ...docSnap.data() });
+        });
+        list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        state.items = list;
+        refreshAllUI();
+      }, () => {});
+    }
+
+    async function connectByInviteCode(code, silent = false) {
+      const cleanCode = code.toUpperCase().replace(/[^A-Z0-9-]/g, '');
+      if (cleanCode.length < 8) {
+        if (!silent) showToast('Introduce un código válido (ej. 7K3F-Q9HZ)');
+        return false;
+      }
+
+      if (!state.useCloud) {
+        state.inviteCode = cleanCode;
+        localStorage.setItem('mc_invite_code', cleanCode);
+        document.getElementById('invite-code-display').textContent = cleanCode;
+        showToast('Código guardado en modo local');
+        return true;
+      }
+
+      try {
+        const colsRef = collection(db, 'artifacts', appId, 'public', 'data', 'collections');
+        const snap = await getDocs(colsRef);
+        let foundDoc = null;
+        snap.forEach((d) => {
+          if ((d.data().inviteCode || '').toUpperCase() === cleanCode) {
+            foundDoc = d;
+          }
+        });
+
+        if (!foundDoc) {
+          if (!silent) showToast('No se encontró ninguna colección con ese código');
+          return false;
+        }
+
+        state.collectionId = foundDoc.id;
+        state.inviteCode = cleanCode;
+        localStorage.setItem('mc_collection_id', foundDoc.id);
+        localStorage.setItem('mc_invite_code', cleanCode);
+
+        await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'collections', foundDoc.id), {
+          member2Uid: state.user.uid
+        });
+
+        await subscribeToCollection(foundDoc.id);
+        document.getElementById('partner-status-text').textContent = `¡Conectados! Compartiendo colección (${cleanCode})`;
+        if (!silent) showToast('¡Conectado a la colección de tu pareja!');
+        return true;
+      } catch (_) {
+        if (!silent) showToast('Error al conectar con el código');
+        return false;
+      }
+    }
+
+    function initLocalFallback() {
+      if (!state.inviteCode) {
+        state.inviteCode = generateInviteCode();
+        localStorage.setItem('mc_invite_code', state.inviteCode);
+      }
+      const saved = localStorage.getItem('mc_local_items');
+      state.items = saved ? JSON.parse(saved) : [];
+      refreshAllUI();
+    }
+
+    function saveLocalItems() {
+      localStorage.setItem('mc_local_items', JSON.stringify(state.items));
+      refreshAllUI();
+    }
+
+    function refreshAllUI() {
+      document.getElementById('invite-code-display').textContent = state.inviteCode || '7K3F-Q9HZ';
+      document.getElementById('setting-my-name').value = state.myName;
+      document.getElementById('setting-partner-name').value = state.partnerName;
+      document.getElementById('avatar-initials').textContent = (state.myName || 'TÚ').slice(0, 2).toUpperCase();
+
+      updateOwnerLabels();
+      updatePlatformFilterOptions();
+      renderCollectionList();
+
+      if (state.activeDetailId) {
+        const current = state.items.find(i => i.id === state.activeDetailId);
+        if (current) renderDetailView(current);
+      }
+    }
+
+    function getOwnerDisplayLabel(ownerKey) {
+      const me = state.myName || 'Tú';
+      const partner = state.partnerName || 'Alex';
+      if (ownerKey === 'mine') return me;
+      if (ownerKey === 'partner') return partner;
+      return `${me} y ${partner}`;
+    }
+
+    function updateOwnerLabels() {
+      const me = state.myName || 'Tú';
+      const partner = state.partnerName || 'Alex';
+
+      const formOwner = document.getElementById('item-owner');
+      if (formOwner) {
+        formOwner.options[0].text = `${me} y ${partner}`;
+        formOwner.options[1].text = me;
+        formOwner.options[2].text = partner;
+      }
+
+      const filterOwner = document.getElementById('filter-owner');
+      if (filterOwner) {
+        filterOwner.options[1].text = `Solo de ${me}`;
+        filterOwner.options[2].text = `Solo de ${partner}`;
+        filterOwner.options[3].text = `${me} y ${partner}`;
+      }
+    }
+
+    function updatePlatformFilterOptions() {
+      const select = document.getElementById('filter-platform');
+      const currentVal = select.value;
+      const platforms = new Set();
+      state.items.forEach(item => {
+        if (item.platform && item.platform.trim()) {
+          platforms.add(item.platform.trim());
+        }
+      });
+
+      select.innerHTML = `<option value="ALL">Todas las plataformas</option>`;
+      Array.from(platforms).sort().forEach(p => {
+        const opt = document.createElement('option');
+        opt.value = p;
+        opt.textContent = p;
+        select.appendChild(opt);
+      });
+      if (Array.from(platforms).includes(currentVal)) {
+        select.value = currentVal;
+      }
+    }
+
+    function formatSpanishDate(timestamp) {
+      if (!timestamp) return 'Hoy';
+      const date = new Date(timestamp);
+      return date.toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' });
+    }
+
+    function getCategoryMeta(type) {
+      switch (type) {
+        case 'Videojuego': return { label: 'VIDEOJUEGO', icon: '🎮' };
+        case 'Consola': return { label: 'CONSOLA', icon: '🕹️' };
+        case 'Libro': return { label: 'LIBRO', icon: '📖' };
+        default: return { label: 'OTRO', icon: '📦' };
+      }
+    }
+
+    function renderCollectionList() {
+      const total = state.items.length;
+      const gamesCount = state.items.filter(i => i.type === 'Videojuego').length;
+      const booksCount = state.items.filter(i => i.type === 'Libro').length;
+      const consolesCount = state.items.filter(i => i.type === 'Consola').length;
+      const othersCount = state.items.filter(i => i.type === 'Otro').length;
+
+      document.getElementById('collection-summary').textContent =
+        `${total} ${total === 1 ? 'objeto compartido' : 'objetos compartidos'}`;
+      document.getElementById('collection-breakdown').textContent =
+        `${gamesCount} videojuegos · ${booksCount} libros · ${consolesCount} consolas · ${othersCount} otros`;
+
+      const filtered = state.items.filter(item => {
+        const matchCat = state.selectedCategory === 'Todos' || item.type === state.selectedCategory;
+        const matchPlat = state.selectedPlatform === 'ALL' || (item.platform || '').trim() === state.selectedPlatform;
+        const matchOwner = state.selectedOwner === 'ALL' || (item.owner || 'both') === state.selectedOwner;
+        const q = state.searchQuery.toLowerCase().trim();
+        const matchSearch = !q ||
+          (item.title || '').toLowerCase().includes(q) ||
+          (item.platform || '').toLowerCase().includes(q) ||
+          (item.barcode || '').toLowerCase().includes(q);
+        return matchCat && matchPlat && matchOwner && matchSearch;
+      });
+
+      document.getElementById('filtered-count').textContent =
+        filtered.length !== total ? `${filtered.length} resultados` : '';
+
+      const listEl = document.getElementById('items-list');
+      const emptyEl = document.getElementById('empty-state');
+
+      if (state.items.length === 0) {
+        listEl.innerHTML = '';
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `
+          <div class="bg-card border border-warmBorder rounded-3xl p-6 text-center text-xs text-taupe">
+            No hay objetos que coincidan con estos filtros.
+          </div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(item => {
+        const meta = getCategoryMeta(item.type);
+        const cover = item.photos && item.photos.length > 0 ? item.photos[0] : null;
+        const ownerBadge = getOwnerDisplayLabel(item.owner);
+
+        return `
+          <article onclick="openDetail('${item.id}')" class="cursor-pointer bg-card border border-warmBorder/90 rounded-3xl p-3.5 shadow-warm hover:border-terracotta/50 active:scale-[0.99] transition flex gap-3.5 items-center">
+            <div class="w-20 h-24 rounded-2xl bg-sand border border-warmBorder/70 overflow-hidden shrink-0 flex items-center justify-center">
+              ${cover
+                ? `<img src="${cover}" alt="${escapeHtml(item.title)}" class="w-full h-full object-cover" loading="lazy" />`
+                : `<span class="text-3xl">${meta.icon}</span>`
+              }
+            </div>
+
+            <div class="flex-1 min-w-0 space-y-1">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[10px] font-bold tracking-wider uppercase text-taupe">
+                  ${meta.label}
+                </span>
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-sand text-[10px] font-medium text-espresso shrink-0">
+                  👥 ${escapeHtml(ownerBadge)}
+                </span>
+              </div>
+
+              <h3 class="font-serif text-base font-semibold text-espresso truncate leading-snug">
+                ${escapeHtml(item.title)}
+              </h3>
+
+              <p class="text-xs text-taupe truncate">
+                ${item.platform ? `${meta.icon} ${escapeHtml(item.platform)}` : `Estado: ${escapeHtml(item.condition || 'Bueno')}`}
+              </p>
+
+              <div class="pt-1 flex items-center justify-between text-[11px] text-taupe/90">
+                <span>Añadido el ${formatSpanishDate(item.createdAt)}</span>
+                <span class="px-2 py-0.5 rounded-md bg-cream border border-warmBorder text-[10px] font-medium text-espresso">
+                  ${escapeHtml(item.condition || 'Bueno')}
+                </span>
+              </div>
+            </div>
+
+            <svg class="w-4 h-4 text-taupe shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="m9 5 7 7-7 7"/>
+            </svg>
+          </article>
+        `;
+      }).join('');
+    }
+
+    window.switchTab = function(tabName) {
+      ['collection', 'add', 'detail', 'settings'].forEach(v => {
+        document.getElementById(`view-${v}`).classList.add('hidden');
+      });
+      document.getElementById(`view-${tabName}`).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.remove('text-terracotta', 'font-semibold');
+        btn.classList.add('text-taupe');
+      });
+
+      const activeNav = document.getElementById(`nav-${tabName}`);
+      if (activeNav) {
+        activeNav.classList.remove('text-taupe');
+        activeNav.classList.add('text-terracotta', 'font-semibold');
+      }
+
+      if (tabName !== 'detail') state.activeDetailId = null;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    function renderPhotoSlots() {
+      const container = document.getElementById('photo-slots');
+      let html = '';
+
+      for (let i = 0; i < 3; i++) {
+        const photo = state.currentPhotos[i];
+        if (photo) {
+          html += `
+            <div class="relative aspect-square rounded-2xl overflow-hidden border border-warmBorder bg-sand shadow-sm">
+              <img src="${photo}" class="w-full h-full object-cover" alt="Foto ${i + 1}" />
+              <button type="button" onclick="removePhoto(${i})" class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-espresso/80 text-white text-xs font-bold flex items-center justify-center shadow">
+                ×
+              </button>
+            </div>
+          `;
+        } else {
+          html += `
+            <label class="cursor-pointer aspect-square rounded-2xl border border-dashed border-warmBorder bg-card/70 hover:bg-card flex flex-col items-center justify-center gap-1 text-taupe transition p-2 text-center">
+              <svg class="w-5 h-5 text-terracotta" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>
+              </svg>
+              <span class="text-[10px] font-medium leading-tight">Añadir foto</span>
+              <input type="file" accept="image/*" class="hidden" onchange="handlePhotoUpload(event)" />
+            </label>
+          `;
+        }
+      }
+      container.innerHTML = html;
+    }
+
+    function compressImageFile(file) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            const MAX_DIM = 720;
+            let w = img.width;
+            let h = img.height;
+            if (w > h && w > MAX_DIM) {
+              h = Math.round((h * MAX_DIM) / w);
+              w = MAX_DIM;
+            } else if (h > MAX_DIM) {
+              w = Math.round((w * MAX_DIM) / h);
+              h = MAX_DIM;
+            }
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/jpeg', 0.72));
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    window.handlePhotoUpload = async function(event) {
+      const files = Array.from(event.target.files || []);
+      if (!files.length) return;
+
+      const remaining = 3 - state.currentPhotos.length;
+      if (remaining <= 0) {
+        showToast('Ya tienes el máximo de 3 fotos');
+        return;
+      }
+
+      showToast('Procesando foto...');
+      for (const file of files.slice(0, remaining)) {
+        const compressed = await compressImageFile(file);
+        state.currentPhotos.push(compressed);
+      }
+      renderPhotoSlots();
+      event.target.value = '';
+    };
+
+    window.removePhoto = function(index) {
+      state.currentPhotos.splice(index, 1);
+      renderPhotoSlots();
+    };
+
+    window.openNewItemForm = function() {
+      document.getElementById('edit-item-id').value = '';
+      document.getElementById('form-heading').textContent = 'Añadir un objeto';
+      document.getElementById('submit-btn-text').textContent = 'Guardar en mi colección';
+      document.getElementById('cancel-edit-btn').classList.add('hidden');
+      document.getElementById('item-form').reset();
+      document.getElementById('notes-counter').textContent = '0/500';
+      state.currentPhotos = [];
+      updatePlatformPlaceholder();
+      renderPhotoSlots();
+      switchTab('add');
+    };
+
+    window.openEditForm = function(itemId) {
+      const item = state.items.find(i => i.id === itemId);
+      if (!item) return;
+
+      document.getElementById('edit-item-id').value = item.id;
+      document.getElementById('form-heading').textContent = 'Editar objeto';
+      document.getElementById('submit-btn-text').textContent = 'Guardar cambios';
+      document.getElementById('cancel-edit-btn').classList.remove('hidden');
+
+      document.getElementById('item-title').value = item.title || '';
+      document.getElementById('item-type').value = item.type || 'Videojuego';
+      updatePlatformPlaceholder();
+      document.getElementById('item-platform').value = item.platform || '';
+      document.getElementById('item-owner').value = item.owner || 'both';
+      document.getElementById('item-condition').value = item.condition || 'Bueno';
+      document.getElementById('item-barcode').value = item.barcode || '';
+      document.getElementById('item-notes').value = item.notes || '';
+      document.getElementById('notes-counter').textContent = `${(item.notes || '').length}/500`;
+
+      state.currentPhotos = Array.isArray(item.photos) ? [...item.photos] : [];
+      renderPhotoSlots();
+      switchTab('add');
+    };
+
+    window.cancelEdit = function() {
+      const editId = document.getElementById('edit-item-id').value;
+      if (editId) {
+        openDetail(editId);
+      } else {
+        switchTab('collection');
+      }
+    };
+
+    window.updatePlatformPlaceholder = function() {
+      const type = document.getElementById('item-type').value;
+      const label = document.getElementById('platform-label');
+      const input = document.getElementById('item-platform');
+
+      if (type === 'Libro') {
+        label.textContent = 'Autor / Editorial';
+        input.placeholder = 'Ej. Haruki Murakami';
+      } else if (type === 'Consola') {
+        label.textContent = 'Marca / Modelo';
+        input.placeholder = 'Ej. Sony, Nintendo OLED';
+      } else if (type === 'Otro') {
+        label.textContent = 'Categoría / Marca';
+        input.placeholder = 'Ej. LEGO, Juego de mesa';
+      } else {
+        label.textContent = 'Plataforma';
+        input.placeholder = 'PS5, Switch, Xbox...';
+      }
+    };
+
+    window.saveItem = async function(event) {
+      event.preventDefault();
+      const title = document.getElementById('item-title').value.trim();
+      if (!title) {
+        showToast('El título es obligatorio');
+        return;
+      }
+
+      const editId = document.getElementById('edit-item-id').value;
+      const payload = {
+        title,
+        type: document.getElementById('item-type').value,
+        platform: document.getElementById('item-platform').value.trim(),
+        owner: document.getElementById('item-owner').value,
+        condition: document.getElementById('item-condition').value,
+        barcode: document.getElementById('item-barcode').value.trim(),
+        notes: document.getElementById('item-notes').value.trim(),
+        photos: state.currentPhotos.slice(0, 3),
+        updatedAt: Date.now()
+      };
+
+      const btn = document.getElementById('submit-item-btn');
+      btn.disabled = true;
+
+      try {
+        if (state.useCloud && state.collectionId) {
+          const colPath = collection(db, 'artifacts', appId, 'public', 'data', `items_${state.collectionId}`);
+          if (editId) {
+            await updateDoc(doc(colPath, editId), payload);
+            showToast('Objeto actualizado');
+          } else {
+            payload.createdAt = Date.now();
+            await addDoc(colPath, payload);
+            showToast('¡Añadido a vuestra colección!');
+          }
+        } else {
+          if (editId) {
+            const idx = state.items.findIndex(i => i.id === editId);
+            if (idx !== -1) state.items[idx] = { ...state.items[idx], ...payload };
+            showToast('Objeto actualizado');
+          } else {
+            state.items.unshift({ id: 'local_' + Date.now(), createdAt: Date.now(), ...payload });
+            showToast('¡Añadido a vuestra colección!');
+          }
+          saveLocalItems();
+        }
+        switchTab('collection');
+      } catch (_) {
+        showToast('No se pudo guardar. Inténtalo de nuevo.');
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    window.openDetail = function(itemId) {
+      const item = state.items.find(i => i.id === itemId);
+      if (!item) return;
+
+      state.activeDetailId = itemId;
+      renderDetailView(item);
+      switchTab('detail');
+    };
+
+    function renderDetailView(item) {
+      const meta = getCategoryMeta(item.type);
+      const photos = Array.isArray(item.photos) ? item.photos : [];
+      const mainPhoto = photos[0] || null;
+      const ownerLabel = getOwnerDisplayLabel(item.owner);
+
+      document.getElementById('detail-edit-btn').onclick = () => openEditForm(item.id);
+      document.getElementById('detail-delete-btn').onclick = () => askDeleteItem(item.id);
+
+      document.getElementById('detail-content').innerHTML = `
+        <div class="flex gap-4 items-start">
+          <div onclick="${mainPhoto ? `openLightbox('${mainPhoto}')` : ''}" class="${mainPhoto ? 'cursor-pointer' : ''} w-28 h-36 rounded-2xl bg-sand border border-warmBorder overflow-hidden shrink-0 flex items-center justify-center shadow-warm">
+            ${mainPhoto
+              ? `<img src="${mainPhoto}" alt="${escapeHtml(item.title)}" class="w-full h-full object-cover" />`
+              : `<span class="text-4xl">${meta.icon}</span>`
+            }
+          </div>
+
+          <div class="flex-1 min-w-0 space-y-2">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <span class="text-[11px] font-bold tracking-wider uppercase text-taupe">${meta.label}</span>
+              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-sand text-xs font-medium text-espresso">
+                👥 ${escapeHtml(ownerLabel)}
+              </span>
+            </div>
+
+            <h1 class="font-serif text-2xl font-semibold text-espresso leading-tight">
+              ${escapeHtml(item.title)}
+            </h1>
+
+            ${item.platform ? `<p class="text-sm font-medium text-espresso/85">${meta.icon} ${escapeHtml(item.platform)}</p>` : ''}
+
+            <p class="text-xs text-taupe">Añadido el ${formatSpanishDate(item.createdAt)}</p>
+          </div>
+        </div>
+
+        ${photos.length > 0 ? `
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <h2 class="font-serif text-base font-semibold text-espresso">Galería</h2>
+              <span class="text-xs text-taupe">${photos.length} ${photos.length === 1 ? 'foto' : 'fotos'}</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2.5">
+              ${photos.map((src, idx) => `
+                <button type="button" onclick="openLightbox('${src}')" class="aspect-square rounded-2xl overflow-hidden border border-warmBorder bg-sand shadow-sm">
+                  <img src="${src}" alt="Foto ${idx + 1}" class="w-full h-full object-cover" />
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        ` : ''}
+
+        <div class="space-y-2">
+          <h2 class="font-serif text-base font-semibold text-espresso">Información</h2>
+          <div class="grid grid-cols-3 gap-2.5">
+            <div class="bg-card border border-warmBorder rounded-2xl p-3">
+              <p class="text-[10px] text-taupe">Estado</p>
+              <p class="text-xs font-semibold text-espresso mt-1">${escapeHtml(item.condition || 'Bueno')}</p>
+            </div>
+            <div class="bg-card border border-warmBorder rounded-2xl p-3">
+              <p class="text-[10px] text-taupe">Añadido</p>
+              <p class="text-xs font-semibold text-espresso mt-1">${formatSpanishDate(item.createdAt)}</p>
+            </div>
+            <div class="bg-card border border-warmBorder rounded-2xl p-3">
+              <p class="text-[10px] text-taupe">Código</p>
+              <p class="text-xs font-semibold text-espresso mt-1 truncate">${item.barcode ? escapeHtml(item.barcode) : '—'}</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <h2 class="font-serif text-base font-semibold text-espresso">Notas</h2>
+            <button onclick="openEditForm('${item.id}')" class="text-xs font-semibold text-terracotta">Editar</button>
+          </div>
+          <div class="bg-card border border-warmBorder rounded-3xl p-4 shadow-warm">
+            <p class="text-sm text-espresso/90 leading-relaxed whitespace-pre-line">
+              ${item.notes ? escapeHtml(item.notes) : '<span class="text-taupe italic text-xs">Sin notas adicionales. Toca Editar para añadir comentarios.</span>'}
+            </p>
+          </div>
+        </div>
+      `;
+    }
+
+    window.openLightbox = function(src) {
+      document.getElementById('lightbox-img').src = src;
+      document.getElementById('lightbox-modal').classList.remove('hidden');
+    };
+
+    function askDeleteItem(itemId) {
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.remove('hidden');
+      document.getElementById('confirm-delete-action').onclick = async () => {
+        closeConfirmModal();
+        try {
+          if (state.useCloud && state.collectionId) {
+            await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', `items_${state.collectionId}`, itemId));
+          } else {
+            state.items = state.items.filter(i => i.id !== itemId);
+            saveLocalItems();
+          }
+          showToast('Objeto eliminado');
+          switchTab('collection');
+        } catch (_) {
+          showToast('Error al eliminar');
+        }
+      };
+    }
+
+    window.closeConfirmModal = function() {
+      document.getElementById('confirm-modal').classList.add('hidden');
+    };
+
+    let html5QrScanner = null;
+
+    window.openScannerModal = async function() {
+      const modal = document.getElementById('scanner-modal');
+      modal.classList.remove('hidden');
+      document.getElementById('manual-scan-input').value = '';
+
+      try {
+        if (typeof Html5Qrcode !== 'undefined') {
+          html5QrScanner = new Html5Qrcode('barcode-reader');
+          await html5QrScanner.start(
+            { facingMode: 'environment' },
+            { fps: 10, qrbox: { width: 240, height: 120 } },
+            async (decodedText) => {
+              await closeScannerModal();
+              handleScannedBarcode(decodedText);
+            },
+            () => {}
+          );
+        }
+      } catch (_) {
+        document.getElementById('barcode-reader').innerHTML =
+          `<div class="p-4 text-center text-xs text-taupe">No se pudo abrir la cámara aquí. Puedes escribir el código de barras abajo.</div>`;
+      }
+    };
+
+    window.closeScannerModal = async function() {
+      document.getElementById('scanner-modal').classList.add('hidden');
+      if (html5QrScanner) {
+        try {
+          await html5QrScanner.stop();
+          html5QrScanner.clear();
+        } catch (_) {}
+        html5QrScanner = null;
+      }
+    };
+
+    window.applyManualScan = async function() {
+      const val = document.getElementById('manual-scan-input').value.trim();
+      if (!val) return;
+      await closeScannerModal();
+      handleScannedBarcode(val);
+    };
+
+    window.lookupManualBarcode = function() {
+      const val = document.getElementById('item-barcode').value.trim();
+      if (!val) {
+        showToast('Escribe o escanea primero un código');
+        return;
+      }
+      handleScannedBarcode(val);
+    };
+
+    async function handleScannedBarcode(code) {
+      document.getElementById('item-barcode').value = code;
+      showToast(`Código ${code} leído. Buscando datos...`);
+
+      try {
+        const bookRes = await fetch(`https://openlibrary.org/api/books?bibkeys=ISBN:${encodeURIComponent(code)}&format=json&jscmd=data`);
+        const bookData = await bookRes.json();
+        const bookKey = `ISBN:${code}`;
+        if (bookData[bookKey]) {
+          const info = bookData[bookKey];
+          document.getElementById('item-title').value = info.title || '';
+          document.getElementById('item-type').value = 'Libro';
+          updatePlatformPlaceholder();
+          if (info.authors && info.authors.length > 0) {
+            document.getElementById('item-platform').value = info.authors[0].name;
+          }
+          showToast('¡Libro encontrado y rellenado!');
+          return;
+        }
+      } catch (_) {}
+
+      try {
+        const prodRes = await fetch(`https://world.openfoodfacts.org/api/v0/product/${encodeURIComponent(code)}.json`);
+        const prodData = await prodRes.json();
+        if (prodData && prodData.status === 1 && prodData.product && prodData.product.product_name) {
+          document.getElementById('item-title').value = prodData.product.product_name;
+          showToast('¡Producto encontrado!');
+          return;
+        }
+      } catch (_) {}
+
+      showToast('Código guardado. Completa el nombre a mano.');
+      document.getElementById('item-title').focus();
+    }
+
+    window.saveNames = async function() {
+      const myName = document.getElementById('setting-my-name').value.trim() || 'Tú';
+      const partnerName = document.getElementById('setting-partner-name').value.trim() || 'Alex';
+
+      state.myName = myName;
+      state.partnerName = partnerName;
+      localStorage.setItem('mc_my_name', myName);
+      localStorage.setItem('mc_partner_name', partnerName);
+
+      refreshAllUI();
+      showToast('Nombres guardados');
+    };
+
+    window.copyInviteCode = function() {
+      const code = state.inviteCode;
+      if (!code) return;
+      const temp = document.createElement('textarea');
+      temp.value = code;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      document.body.removeChild(temp);
+      showToast(`Código ${code} copiado`);
+    };
+
+    window.shareInviteCode = async function() {
+      const code = state.inviteCode;
+      const shareUrl = `${window.location.origin}${window.location.pathname}?code=${encodeURIComponent(code)}`;
+      const text = `Únete a nuestra colección compartida en Mi Colección con el código: ${code}`;
+
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: 'Mi Colección', text, url: shareUrl });
+          return;
+        } catch (_) {}
+      }
+      copyInviteCode();
+    };
+
+    window.joinPartnerCollection = async function() {
+      const input = document.getElementById('join-code-input').value.trim();
+      if (!input) {
+        showToast('Escribe el código que te ha pasado tu pareja');
+        return;
+      }
+      await connectByInviteCode(input, false);
+    };
+
+    window.seedSampleData = async function() {
+      const samples = [
+        {
+          title: 'Elden Ring',
+          type: 'Videojuego',
+          platform: 'PS5',
+          owner: 'both',
+          condition: 'Bueno',
+          barcode: '3391892018097',
+          notes: 'Edición física estándar. Una obra maestra para explorar juntos.',
+          photos: [],
+          createdAt: Date.now() - 1000 * 60 * 60 * 24 * 2
+        },
+        {
+          title: 'Sapiens: De animales a dioses',
+          type: 'Libro',
+          platform: 'Yuval Noah Harari',
+          owner: 'partner',
+          condition: 'Bueno',
+          barcode: '9788499926223',
+          notes: 'Edición de bolsillo muy cuidada.',
+          photos: [],
+          createdAt: Date.now() - 1000 * 60 * 60 * 24 * 8
+        },
+        {
+          title: 'The Legend of Zelda: Breath of the Wild',
+          type: 'Videojuego',
+          platform: 'Nintendo Switch',
+          owner: 'both',
+          condition: 'Nuevo',
+          barcode: '0045496590420',
+          notes: 'Imprescindible en la estantería.',
+          photos: [],
+          createdAt: Date.now() - 1000 * 60 * 60 * 24 * 15
+        },
+        {
+          title: 'Nintendo Switch OLED Blanca',
+          type: 'Consola',
+          platform: 'Nintendo',
+          owner: 'mine',
+          condition: 'Bueno',
+          barcode: '',
+          notes: 'Con funda rígida de transporte y protector de pantalla.',
+          photos: [],
+          createdAt: Date.now() - 1000 * 60 * 60 * 24 * 30
+        }
+      ];
+
+      if (state.useCloud && state.collectionId) {
+        const colPath = collection(db, 'artifacts', appId, 'public', 'data', `items_${state.collectionId}`);
+        for (const s of samples) {
+          await addDoc(colPath, s);
+        }
+      } else {
+        samples.forEach((s, idx) => state.items.push({ id: 'sample_' + idx, ...s }));
+        saveLocalItems();
+      }
+      showToast('4 ejemplos añadidos');
+    };
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    let toastTimer = null;
+    window.showToast = function(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      el.classList.remove('opacity-0', 'translate-y-[-10px]');
+      el.classList.add('opacity-100', 'translate-y-0');
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.remove('opacity-100', 'translate-y-0');
+        el.classList.add('opacity-0', 'translate-y-[-10px]');
+      }, 2600);
+    };
+
+    document.getElementById('search-input').addEventListener('input', (e) => {
+      state.searchQuery = e.target.value;
+      renderCollectionList();
+    });
+
+    document.querySelectorAll('.cat-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.cat-pill').forEach(b => {
+          b.classList.remove('bg-terracotta', 'text-white', 'font-semibold', 'shadow-sm');
+          b.classList.add('bg-sand', 'text-espresso', 'font-medium');
+        });
+        btn.classList.remove('bg-sand', 'text-espresso', 'font-medium');
+        btn.classList.add('bg-terracotta', 'text-white', 'font-semibold', 'shadow-sm');
+        state.selectedCategory = btn.dataset.cat;
+        renderCollectionList();
+      });
+    });
+
+    document.getElementById('filter-platform').addEventListener('change', (e) => {
+      state.selectedPlatform = e.target.value;
+      renderCollectionList();
+    });
+
+    document.getElementById('filter-owner').addEventListener('change', (e) => {
+      state.selectedOwner = e.target.value;
+      renderCollectionList();
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderPhotoSlots();
+      initCloud();
+    });
+  </script>
+</body>
+</html>
